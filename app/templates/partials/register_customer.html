@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Register as Customer - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow border-0">
+                <div class="card-header bg-success text-white text-center py-4">
+                    <h3 class="mb-0">📦 Register as Customer</h3>
+                    <p class="mb-0 mt-2">Join us to start ordering deliveries in BeitBridge</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">👤 First Name</label>
+                                    {{ form.first_name(class="form-control", placeholder="Enter your first name") }}
+                                    {% if form.first_name.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.first_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">👤 Last Name</label>
+                                    {{ form.last_name(class="form-control", placeholder="Enter your last name") }}
+                                    {% if form.last_name.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.last_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">📧 Email Address</label>
+                            {{ form.email(class="form-control", placeholder="Enter your email") }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">📞 Phone Number</label>
+                            {{ form.phone(class="form-control", placeholder="e.g., 0771234567") }}
+                            <small class="text-muted">Zimbabwean format: 077XXXXXXX or +26377XXXXXXX</small>
+                            {% if form.phone.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.phone.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">🏠 Delivery Address</label>
+                            {{ form.address(class="form-control", rows="3", placeholder="Enter your complete address in BeitBridge") }}
+                            {% if form.address.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.address.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">📸 Profile Picture (Optional)</label>
+                            {{ form.profile_picture(class="form-control") }}
+                            <small class="text-muted">Max size: 10MB. Supported formats: JPG, PNG, GIF</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">🔒 Password</label>
+                                    {{ form.password(class="form-control", placeholder="Create a password") }}
+                                    {% if form.password.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.password.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">✅ Confirm Password</label>
+                                    {{ form.confirm_password(class="form-control", placeholder="Confirm your password") }}
+                                    {% if form.confirm_password.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.confirm_password.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms Acceptance -->
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the 
+                                <a href="{{ url_for('static_pages.terms_conditions') }}" target="_blank" class="text-primary">Terms & Conditions</a> 
+                                and 
+                                <a href="{{ url_for('static_pages.privacy_policy') }}" target="_blank" class="text-primary">Privacy Policy</a>
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-success btn-lg") }}
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted">Already have an account?</p>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+                                🔐 Login Here
+                            </a>
+                            <a href="{{ url_for('auth.register_driver') }}" class="btn btn-outline-warning">
+                                🏍️ Register as Driver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

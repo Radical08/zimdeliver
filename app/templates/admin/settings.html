@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">⚙️ System Settings</h1>
+            <p class="text-muted">Configure system parameters and pricing for ZimDeliver.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Pricing Settings -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">💰 Pricing Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Base Delivery Fee (R)</label>
+                            <input type="number" class="form-control" name="base_fee" value="30" step="0.01" min="0">
+                            <small class="text-muted">Fixed amount charged for every delivery</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Rate per Kilometer (R/km)</label>
+                            <input type="number" class="form-control" name="rate_per_km" value="5" step="0.01" min="0">
+                            <small class="text-muted">Additional charge based on delivery distance</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Commission Rate (%)</label>
+                            <input type="number" class="form-control" value="15" readonly>
+                            <small class="text-muted">Platform commission (fixed at 15%)</small>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">💡 Pricing Example</h6>
+                            <p class="mb-0">
+                                For a 5km delivery:<br>
+                                Base Fee: R30 + Distance (5km × R5) = R55 Total<br>
+                                Driver earns: R46.75 | Commission: R8.25
+                            </p>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-2"></i> Save Pricing Settings
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Service Area Settings -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">📍 Service Area Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Service Area</label>
+                        <input type="text" class="form-control" value="BeitBridge, Zimbabwe" readonly>
+                        <small class="text-muted">Currently serving BeitBridge area only</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Maximum Delivery Distance (km)</label>
+                        <input type="number" class="form-control" value="50" min="1" max="100">
+                        <small class="text-muted">Maximum allowed delivery distance</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Service Hours</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <input type="time" class="form-control" value="06:00">
+                            </div>
+                            <div class="col-md-6">
+                                <input type="time" class="form-control" value="22:00">
+                            </div>
+                        </div>
+                        <small class="text-muted">Operating hours for deliveries</small>
+                    </div>
+                    
+                    <button class="btn btn-outline-primary">
+                        <i class="bi bi-save me-2"></i> Save Area Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Configuration -->
+        <div class="col-lg-6">
+            <!-- Notification Settings -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🔔 Notification Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                            <label class="form-check-label" for="emailNotifications">
+                                Email Notifications
+                            </label>
+                        </div>
+                        <small class="text-muted">Send email notifications for important events</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="smsNotifications">
+                            <label class="form-check-label" for="smsNotifications">
+                                SMS Notifications
+                            </label>
+                        </div>
+                        <small class="text-muted">Send SMS notifications (requires credits)</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="pushNotifications" checked>
+                            <label class="form-check-label" for="pushNotifications">
+                                Push Notifications
+                            </label>
+                        </div>
+                        <small class="text-muted">Browser push notifications for users</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Admin Alert Email</label>
+                        <input type="email" class="form-control" value="admin@zimdeliver.com">
+                        <small class="text-muted">Email for system alerts and reports</small>
+                    </div>
+                    
+                    <button class="btn btn-outline-primary">
+                        <i class="bi bi-save me-2"></i> Save Notification Settings
+                    </button>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">🔒 Security Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Session Timeout (minutes)</label>
+                        <input type="number" class="form-control" value="120" min="15">
+                        <small class="text-muted">User session timeout duration</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Password Policy</label>
+                        <select class="form-select">
+                            <option>Minimum 6 characters</option>
+                            <option selected>Minimum 8 characters with complexity</option>
+                            <option>Minimum 12 characters with strict complexity</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="twoFactor" checked>
+                            <label class="form-check-label" for="twoFactor">
+                                Two-Factor Authentication for Admin
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="apiSecurity" checked>
+                            <label class="form-check-label" for="apiSecurity">
+                                API Security
+                            </label>
+                        </div>
+                        <small class="text-muted">Enable rate limiting and API key validation</small>
+                    </div>
+                    
+                    <button class="btn btn-outline-primary">
+                        <i class="bi bi-save me-2"></i> Save Security Settings
+                    </button>
+                </div>
+            </div>
+
+            <!-- System Maintenance -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">🛠️ System Maintenance</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Auto-backup Frequency</label>
+                        <select class="form-select">
+                            <option>Daily</option>
+                            <option selected>Weekly</option>
+                            <option>Monthly</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="autoUpdates" checked>
+                            <label class="form-check-label" for="autoUpdates">
+                                Automatic Security Updates
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Log Retention (days)</label>
+                        <input type="number" class="form-control" value="30" min="7" max="365">
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-warning" onclick="backupDatabase()">
+                            <i class="bi bi-database me-2"></i> Backup Database Now
+                        </button>
+                        <button class="btn btn-outline-info" onclick="clearCache()">
+                            <i class="bi bi-arrow-clockwise me-2"></i> Clear System Cache
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="showMaintenanceModal()">
+                            <i class="bi bi-gear me-2"></i> Maintenance Mode
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Maintenance Mode Modal -->
+<div class="modal fade" id="maintenanceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">🛠️ Maintenance Mode</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Warning:</strong> Enabling maintenance mode will make the application unavailable to users.
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Maintenance Message</label>
+                    <textarea class="form-control" rows="3" placeholder="Explain why the system is under maintenance..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Estimated Duration</label>
+                    <input type="text" class="form-control" placeholder="e.g., 30 minutes, 2 hours...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="enableMaintenance()">
+                    Enable Maintenance Mode
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function backupDatabase() {
+    if (confirm('Create a database backup now?')) {
+        alert('Database backup initiated...');
+        // Implement backup logic
+    }
+}
+
+function clearCache() {
+    if (confirm('Clear all system cache?')) {
+        alert('System cache cleared successfully!');
+        // Implement cache clearing
+    }
+}
+
+function showMaintenanceModal() {
+    $('#maintenanceModal').modal('show');
+}
+
+function enableMaintenance() {
+    if (confirm('Enable maintenance mode? This will log out all users.')) {
+        alert('Maintenance mode enabled successfully!');
+        $('#maintenanceModal').modal('hide');
+        // Implement maintenance mode
+    }
+}
+</script>
+{% endblock %}

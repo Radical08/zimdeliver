@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Driver Management - ZimDeliver{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/admin.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">🏍️ Driver Management</h1>
+            <p class="text-muted mb-0">Manage driver accounts and verifications</p>
+        </div>
+    </div>
+
+    <!-- Driver Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3 class="text-primary">{{ drivers|length }}</h3>
+                    <p class="text-muted mb-0">Total Drivers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3 class="text-success">{{ drivers|selectattr("status", "equalto", "active")|list|length }}</h3>
+                    <p class="text-muted mb-0">Active</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3 class="text-warning">{{ drivers|selectattr("status", "equalto", "pending")|list|length }}</h3>
+                    <p class="text-muted mb-0">Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3 class="text-danger">{{ drivers|selectattr("status", "equalto", "suspended")|list|length }}</h3>
+                    <p class="text-muted mb-0">Suspended</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drivers Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">All Drivers</h5>
+            <div class="btn-group">
+                <button class="btn btn-sm btn-outline-secondary">Export</button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="admin-table">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Driver</th>
+                            <th>Contact</th>
+                            <th>Vehicle</th>
+                            <th>Status</th>
+                            <th>Rating</th>
+                            <th>Deliveries</th>
+                            <th>Registered</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for driver in drivers %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ driver.profile_picture or 'https://ui-avatars.com/api/?name=' + driver.first_name + '+' + driver.last_name + '&background=4f46e5&color=fff' }}" 
+                                         alt="{{ driver.first_name }}" 
+                                         class="rounded-circle me-3" 
+                                         width="40" 
+                                         height="40">
+                                    <div>
+                                        <strong>{{ driver.first_name }} {{ driver.last_name }}</strong>
+                                        <br>
+                                        <small class="text-muted">ID: {{ driver.id_number }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <small>{{ driver.phone }}</small>
+                                <br>
+                                <small class="text-muted">{{ driver.email }}</small>
+                            </td>
+                            <td>
+                                <small>{{ driver.bike_model }}</small>
+                                <br>
+                                <small class="text-muted">{{ driver.bike_registration }}</small>
+                            </td>
+                            <td>
+                                <span class="verification-badge badge-{{ driver.status.value }}">
+                                    {{ driver.status.value|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-star-fill text-warning me-1"></i>
+                                    <span>{{ "%.1f"|format(driver.rating) }}</span>
+                                </div>
+                            </td>
+                            <td>{{ driver.total_deliveries }}</td>
+                            <td>{{ driver.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    {% if driver.status.value == 'pending' %}
+                                    <form method="POST" action="{{ url_for('admin.verify_driver', driver_id=driver.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-success btn-action" title="Verify">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin.reject_driver', driver_id=driver.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-danger btn-action" title="Reject">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    
+                                    <button class="btn btn-primary btn-action" title="View Details"
+                                            onclick="viewDriverDetails({{ driver.id }})">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    
+                                    {% if driver.status.value == 'active' %}
+                                    <button class="btn btn-warning btn-action" title="Suspend"
+                                            onclick="suspendDriver({{ driver.id }})">
+                                        <i class="bi bi-pause"></i>
+                                    </button>
+                                    {% elif driver.status.value == 'suspended' %}
+                                    <button class="btn btn-success btn-action" title="Activate"
+                                            onclick="activateDriver({{ driver.id }})">
+                                        <i class="bi bi-play"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">
+                                <i class="bi bi-people display-6"></i>
+                                <p class="mt-2 mb-0">No drivers found</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Driver Details Modal -->
+<div class="modal fade" id="driverDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Driver Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="driverDetailsContent">
+                <!-- Content loaded via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function viewDriverDetails(driverId) {
+    try {
+        const response = await fetch(`/admin/api/driver/${driverId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            document.getElementById('driverDetailsContent').innerHTML = `
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <img src="${data.driver.profile_picture || 'https://ui-avatars.com/api/?name=' + data.driver.first_name + '+' + data.driver.last_name + '&background=4f46e5&color=fff'}" 
+                             alt="${data.driver.first_name}" 
+                             class="rounded-circle mb-3" 
+                             width="120" 
+                             height="120">
+                        <h4>${data.driver.first_name} ${data.driver.last_name}</h4>
+                        <span class="badge bg-${data.driver.status === 'active' ? 'success' : data.driver.status === 'pending' ? 'warning' : 'danger'}">
+                            ${data.driver.status}
+                        </span>
+                    </div>
+                    <div class="col-md-8">
+                        <h6>Personal Information</h6>
+                        <table class="table table-sm">
+                            <tr><td>Email:</td><td>${data.driver.email}</td></tr>
+                            <tr><td>Phone:</td><td>${data.driver.phone}</td></tr>
+                            <tr><td>ID Number:</td><td>${data.driver.id_number}</td></tr>
+                            <tr><td>License:</td><td>${data.driver.license_number}</td></tr>
+                        </table>
+                        
+                        <h6>Vehicle Information</h6>
+                        <table class="table table-sm">
+                            <tr><td>Model:</td><td>${data.driver.bike_model}</td></tr>
+                            <tr><td>Registration:</td><td>${data.driver.bike_registration}</td></tr>
+                            <tr><td>Color:</td><td>${data.driver.bike_color || 'N/A'}</td></tr>
+                        </table>
+                        
+                        <h6>Performance</h6>
+                        <table class="table table-sm">
+                            <tr><td>Rating:</td><td>${data.driver.rating} ⭐</td></tr>
+                            <tr><td>Total Deliveries:</td><td>${data.driver.total_deliveries}</td></tr>
+                            <tr><td>Availability:</td><td>${data.driver.is_available ? 'Available' : 'Busy'}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('driverDetailsModal'));
+            modal.show();
+        }
+    } catch (error) {
+        console.error('Error loading driver details:', error);
+        window.ZimDeliver.showToast('Failed to load driver details', 'danger');
+    }
+}
+
+function suspendDriver(driverId) {
+    if (confirm('Are you sure you want to suspend this driver?')) {
+        // Implement suspend functionality
+        window.ZimDeliver.showToast('Driver suspension feature coming soon', 'info');
+    }
+}
+
+function activateDriver(driverId) {
+    if (confirm('Are you sure you want to activate this driver?')) {
+        // Implement activate functionality
+        window.ZimDeliver.showToast('Driver activation feature coming soon', 'info');
+    }
+}
+</script>
+{% endblock %}

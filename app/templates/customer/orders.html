@@ -1,0 +1,474 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - ZimDeliver{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/customer.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">📦 My Orders</h1>
+            <p class="text-muted mb-0">Track your delivery orders</p>
+        </div>
+        <a href="{{ url_for('customer.new_order') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i> New Order
+        </a>
+    </div>
+
+    <!-- Order Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" onchange="filterOrders('status', this.value)">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="accepted">Accepted</option>
+                        <option value="collected">Collected</option>
+                        <option value="in_transit">In Transit</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Date From</label>
+                    <input type="date" class="form-control" onchange="filterOrders('date_from', this.value)">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Date To</label>
+                    <input type="date" class="form-control" onchange="filterOrders('date_to', this.value)">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+                        <i class="bi bi-arrow-clockwise me-2"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders List -->
+    <div class="recent-orders-grid">
+        {% for order in orders %}
+        <div class="order-card" data-status="{{ order.status.value }}">
+            <div class="order-card-header">
+                <div>
+                    <div class="order-id">Order #{{ order.id }}</div>
+                    <div class="order-date">{{ order.created_at.strftime('%b %d, %Y at %H:%M') }}</div>
+                </div>
+                <div class="order-status status-{{ order.status.value }}">
+                    {{ order.status.value|replace('_', ' ')|title }}
+                </div>
+            </div>
+
+            <div class="order-details">
+                <div class="mb-2">
+                    <strong>Description:</strong>
+                    <p class="mb-1">{{ order.description }}</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">From:</small>
+                        <br>
+                        <small>{{ order.collection_address|truncate(30) }}</small>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">To:</small>
+                        <br>
+                        <small>{{ order.delivery_address|truncate(30) }}</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="order-amount">
+                    R{{ "%.2f"|format(order.total_amount) }}
+                </div>
+                
+                <div class="order-actions">
+                    {% if order.status.value in ['pending', 'accepted', 'collected', 'in_transit'] %}
+                    <a href="{{ url_for('customer.tracking', order_id=order.id) }}" 
+                       class="btn btn-sm btn-primary">
+                        <i class="bi bi-geo-alt me-1"></i> Track
+                    </a>
+                    {% endif %}
+                    
+                    {% if order.status.value == 'delivered' %}
+                    <button class="btn btn-sm btn-success" 
+                            onclick="rateDelivery({{ order.id }})">
+                        <i class="bi bi-star me-1"></i> Rate
+                    </button>
+                    {% endif %}
+                    
+                    {% if order.status.value == 'pending' %}
+                    <button class="btn btn-sm btn-outline-danger"
+                            onclick="cancelOrder({{ order.id }})">
+                        Cancel
+                    </button>
+                    {% endif %}
+                    
+                    <button class="btn btn-sm btn-outline-secondary"
+                            onclick="viewOrderDetails({{ order.id }})">
+                        Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- Driver Info (if assigned) -->
+            {% if order.delivery and order.delivery.driver %}
+            <div class="driver-info mt-3 p-3 bg-light rounded">
+                <div class="d-flex align-items-center">
+                    <img src="{{ order.delivery.driver.profile_picture or 'https://ui-avatars.com/api/?name=' + order.delivery.driver.first_name + '+' + order.delivery.driver.last_name + '&background=4f46e5&color=fff' }}" 
+                         alt="{{ order.delivery.driver.first_name }}" 
+                         class="rounded-circle me-3" 
+                         width="40" 
+                         height="40">
+                    <div class="flex-grow-1">
+                        <strong>{{ order.delivery.driver.first_name }} {{ order.delivery.driver.last_name }}</strong>
+                        <br>
+                        <small class="text-muted">
+                            <i class="bi bi-star-fill text-warning"></i>
+                            {{ "%.1f"|format(order.delivery.driver.rating) }} • 
+                            {{ order.delivery.driver.phone }}
+                        </small>
+                    </div>
+                    {% if order.status.value in ['accepted', 'collected', 'in_transit'] %}
+                    <button class="btn btn-sm btn-outline-primary" 
+                            onclick="openChat({{ order.id }})">
+                        <i class="bi bi-chat"></i> Chat
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="bi bi-cart"></i>
+                </div>
+                <h4>No orders yet</h4>
+                <p class="text-muted">Create your first delivery order to get started</p>
+                <a href="{{ url_for('customer.new_order') }}" class="btn btn-primary">
+                    Create First Order
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Order Details - #<span id="orderDetailsId"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="orderDetailsContent">
+                <!-- Content loaded via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rating Modal -->
+<div class="modal fade" id="ratingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">⭐ Rate Your Delivery</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="ratingForm">
+                    <input type="hidden" id="ratingOrderId">
+                    <div class="text-center mb-4">
+                        <div class="rating-stars justify-content-center mb-3" id="starRating">
+                            {% for i in range(1, 6) %}
+                            <i class="bi bi-star rating-star" data-rating="{{ i }}"></i>
+                            {% endfor %}
+                        </div>
+                        <small class="text-muted">Tap to rate your driver</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ratingComment" class="form-label">Comments (optional)</label>
+                        <textarea class="form-control" id="ratingComment" rows="3" 
+                                  placeholder="How was your delivery experience?"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitRating()">Submit Rating</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentRating = 0;
+let currentFilters = {};
+
+function filterOrders(type, value) {
+    currentFilters[type] = value;
+    applyFilters();
+}
+
+function clearFilters() {
+    currentFilters = {};
+    document.querySelectorAll('select, input').forEach(el => {
+        if (el.type === 'select-one') el.value = '';
+        if (el.type === 'date') el.value = '';
+    });
+    applyFilters();
+}
+
+function applyFilters() {
+    const orders = document.querySelectorAll('.order-card');
+    let visibleCount = 0;
+
+    orders.forEach(order => {
+        let show = true;
+
+        // Status filter
+        if (currentFilters.status && order.getAttribute('data-status') !== currentFilters.status) {
+            show = false;
+        }
+
+        // Date filters
+        if (currentFilters.date_from || currentFilters.date_to) {
+            const orderDate = new Date(order.querySelector('.order-date').textContent);
+            
+            if (currentFilters.date_from) {
+                const fromDate = new Date(currentFilters.date_from);
+                if (orderDate < fromDate) show = false;
+            }
+            
+            if (currentFilters.date_to) {
+                const toDate = new Date(currentFilters.date_to);
+                toDate.setHours(23, 59, 59); // End of day
+                if (orderDate > toDate) show = false;
+            }
+        }
+
+        order.style.display = show ? 'block' : 'none';
+        if (show) visibleCount++;
+    });
+
+    // Show empty state if no orders match filters
+    const emptyState = document.querySelector('.empty-state');
+    if (emptyState) {
+        emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+}
+
+async function viewOrderDetails(orderId) {
+    try {
+        const response = await fetch(`/api/order/${orderId}/details`);
+        const data = await response.json();
+        
+        if (data.success) {
+            document.getElementById('orderDetailsId').textContent = orderId;
+            document.getElementById('orderDetailsContent').innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Order Information</h6>
+                        <table class="table table-sm">
+                            <tr><td>Status:</td><td><span class="badge bg-${getStatusColor(data.order.status)}">${data.order.status}</span></td></tr>
+                            <tr><td>Total Amount:</td><td>R${data.order.total_amount}</td></tr>
+                            <tr><td>Base Fee:</td><td>R${data.order.base_fee || '30.00'}</td></tr>
+                            <tr><td>Distance Fee:</td><td>R${data.order.distance_fee || '0.00'}</td></tr>
+                            <tr><td>Created:</td><td>${new Date(data.order.created_at).toLocaleString()}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Delivery Information</h6>
+                        <table class="table table-sm">
+                            <tr><td>Distance:</td><td>${data.order.distance_km || '?'} km</td></tr>
+                            <tr><td>Estimated Time:</td><td>${data.order.estimated_time || '?'} minutes</td></tr>
+                            ${data.order.driver_name ? `
+                            <tr><td>Driver:</td><td>${data.order.driver_name}</td></tr>
+                            <tr><td>Driver Phone:</td><td>${data.order.driver_phone}</td></tr>
+                            <tr><td>Driver Rating:</td><td>${data.order.driver_rating} ⭐</td></tr>
+                            ` : ''}
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h6>Collection Address</h6>
+                        <p class="border p-2 rounded">${data.order.collection_address}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Delivery Address</h6>
+                        <p class="border p-2 rounded">${data.order.delivery_address}</p>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Order Description</h6>
+                        <p class="border p-2 rounded">${data.order.description}</p>
+                    </div>
+                </div>
+                
+                ${data.order.items && data.order.items.length > 0 ? `
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Items</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Quantity</th>
+                                        <th>Instructions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.order.items.map(item => `
+                                        <tr>
+                                            <td>${item.description}</td>
+                                            <td>${item.quantity}</td>
+                                            <td>${item.special_instructions || 'None'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                ` : ''}
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
+            modal.show();
+        }
+    } catch (error) {
+        console.error('Error loading order details:', error);
+        window.ZimDeliver.showToast('Failed to load order details', 'danger');
+    }
+}
+
+function getStatusColor(status) {
+    const colors = {
+        'pending': 'warning',
+        'accepted': 'info',
+        'collected': 'primary',
+        'in_transit': 'primary',
+        'delivered': 'success',
+        'cancelled': 'danger'
+    };
+    return colors[status] || 'secondary';
+}
+
+function rateDelivery(orderId) {
+    document.getElementById('ratingOrderId').value = orderId;
+    currentRating = 0;
+    updateStarRating();
+    
+    const modal = new bootstrap.Modal(document.getElementById('ratingModal'));
+    modal.show();
+}
+
+// Star rating functionality
+document.querySelectorAll('.rating-star').forEach(star => {
+    star.addEventListener('click', function() {
+        currentRating = parseInt(this.getAttribute('data-rating'));
+        updateStarRating();
+    });
+    
+    star.addEventListener('mouseenter', function() {
+        const rating = parseInt(this.getAttribute('data-rating'));
+        highlightStars(rating);
+    });
+});
+
+document.getElementById('starRating').addEventListener('mouseleave', updateStarRating);
+
+function updateStarRating() {
+    highlightStars(currentRating);
+}
+
+function highlightStars(rating) {
+    document.querySelectorAll('.rating-star').forEach((star, index) => {
+        if (index < rating) {
+            star.className = 'bi bi-star-fill rating-star active text-warning';
+        } else {
+            star.className = 'bi bi-star rating-star text-muted';
+        }
+    });
+}
+
+async function submitRating() {
+    const orderId = document.getElementById('ratingOrderId').value;
+    const comment = document.getElementById('ratingComment').value;
+    
+    if (currentRating === 0) {
+        window.ZimDeliver.showToast('Please select a rating', 'warning');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/customer/rate_delivery/${orderId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `rating=${currentRating}&comment=${encodeURIComponent(comment)}`
+        });
+        
+        if (response.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('ratingModal')).hide();
+            window.ZimDeliver.showToast('Thank you for your rating!', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            throw new Error('Failed to submit rating');
+        }
+    } catch (error) {
+        console.error('Error submitting rating:', error);
+        window.ZimDeliver.showToast('Failed to submit rating', 'danger');
+    }
+}
+
+function cancelOrder(orderId) {
+    if (confirm('Are you sure you want to cancel this order? This action cannot be undone.')) {
+        // Implement cancel functionality
+        window.ZimDeliver.showToast('Order cancellation feature coming soon', 'info');
+    }
+}
+
+function openChat(orderId) {
+    if (window.ChatManager) {
+        window.ChatManager.joinChatRoom(orderId);
+        const chatWidget = document.getElementById('chatWidget');
+        if (chatWidget) {
+            chatWidget.style.display = 'block';
+        }
+    } else {
+        window.ZimDeliver.showToast('Chat feature not available', 'warning');
+    }
+}
+
+// Auto-refresh orders every 30 seconds for active orders
+setInterval(() => {
+    const activeOrders = document.querySelectorAll('.order-card[data-status="pending"], .order-card[data-status="accepted"], .order-card[data-status="collected"], .order-card[data-status="in_transit"]');
+    if (activeOrders.length > 0) {
+        // You could implement partial refresh here
+        console.log('Auto-refreshing active orders...');
+    }
+}, 30000);
+</script>
+{% endblock %}

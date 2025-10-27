@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Finance Overview - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">💰 Finance Overview</h1>
+            <p class="text-muted">
+                Financial summary for week {{ week_start.strftime('%d %b') }} - {{ week_end.strftime('%d %b %Y') }}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" id="refreshFinance">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Financial Summary -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">R{{ "%.2f"|format(total_commission) }}</h4>
+                            <p class="card-text">Total Commission</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-cash-coin display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>15% of all deliveries</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">R{{ "%.2f"|format(paid_commission) }}</h4>
+                            <p class="card-text">Paid Commission</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-check-circle display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>Collected from drivers</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">R{{ "%.2f"|format(pending_commission) }}</h4>
+                            <p class="card-text">Pending Collection</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-clock display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>To be collected</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ commissions|length }}</h4>
+                            <p class="card-text">Total Deliveries</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-clipboard-check display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>This week</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Commission Breakdown -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Commission Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    {% if commissions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Driver</th>
+                                    <th>Order ID</th>
+                                    <th>Delivery Amount</th>
+                                    <th>Commission (15%)</th>
+                                    <th>Driver Earnings</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for commission in commissions %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person-circle me-2"></i>
+                                            <div>
+                                                <div>{{ commission.driver.first_name }} {{ commission.driver.last_name }}</div>
+                                                <small class="text-muted">{{ commission.driver.phone }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>#{{ commission.order_id }}</td>
+                                    <td>R{{ "%.2f"|format(commission.delivery_amount) }}</td>
+                                    <td>
+                                        <strong class="text-primary">R{{ "%.2f"|format(commission.commission_amount) }}</strong>
+                                    </td>
+                                    <td>R{{ "%.2f"|format(commission.driver_earnings) }}</td>
+                                    <td>
+                                        {% if commission.status.value == 'paid' %}
+                                        <span class="badge bg-success">Paid</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ commission.created_at.strftime('%Y-%m-%d') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-cash-coin display-4 text-muted"></i>
+                        <p class="text-muted mt-2">No commission records for this week</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Actions -->
+        <div class="col-lg-4">
+            <!-- Weekly Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📅 Weekly Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">Week Period</small>
+                        <div class="fw-bold">{{ week_start.strftime('%d %b %Y') }} - {{ week_end.strftime('%d %b %Y') }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Total Deliveries</small>
+                        <div class="fw-bold">{{ commissions|length }} orders</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Total Delivery Value</small>
+                        <div class="fw-bold">R{{ "%.2f"|format(commissions|sum(attribute='delivery_amount')) }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Commission Rate</small>
+                        <div class="fw-bold">15%</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Collection Progress</small>
+                        <div class="progress mt-1" style="height: 8px;">
+                            {% set progress = (paid_commission / total_commission * 100) if total_commission > 0 else 0 %}
+                            <div class="progress-bar bg-success" style="width: {{ progress }}%"></div>
+                        </div>
+                        <small class="text-muted">{{ "%.1f"|format(progress) }}% collected</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">⚡ Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('payment.admin_commission_overview') }}" class="btn btn-outline-primary text-start">
+                            <i class="bi bi-graph-up me-2"></i> Commission Overview
+                        </a>
+                        <button class="btn btn-outline-success text-start" onclick="generateReport()">
+                            <i class="bi bi-file-earmark-pdf me-2"></i> Generate Report
+                        </button>
+                        <button class="btn btn-outline-warning text-start" onclick="sendReminders()">
+                            <i class="bi bi-bell me-2"></i> Send Reminders
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Driver Payments -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">🏍️ Driver Payments</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Select Driver</label>
+                        <select class="form-select" id="driverSelect">
+                            <option value="">Choose driver...</option>
+                            <!-- Drivers would be populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount (R)</label>
+                        <input type="number" class="form-control" id="paymentAmount" placeholder="0.00" step="0.01">
+                    </div>
+                    <button class="btn btn-success w-100" onclick="recordPayment()">
+                        <i class="bi bi-cash-coin me-2"></i> Record Payment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function generateReport() {
+    alert('Financial report generation feature would be implemented here');
+}
+
+function sendReminders() {
+    alert('Payment reminder feature would be implemented here');
+}
+
+function recordPayment() {
+    const driverId = $('#driverSelect').val();
+    const amount = $('#paymentAmount').val();
+    
+    if (!driverId || !amount) {
+        alert('Please select a driver and enter amount');
+        return;
+    }
+    
+    if (confirm(`Record payment of R${amount} for selected driver?`)) {
+        // Implement payment recording
+        alert('Payment recorded successfully!');
+        $('#driverSelect').val('');
+        $('#paymentAmount').val('');
+    }
+}
+
+$(document).ready(function() {
+    $('#refreshFinance').click(function() {
+        location.reload();
+    });
+});
+</script>
+{% endblock %}

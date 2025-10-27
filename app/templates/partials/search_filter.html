@@ -1,0 +1,106 @@
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <!-- Search Input -->
+            <div class="col-md-4">
+                <label class="form-label">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" 
+                           class="form-control" 
+                           id="searchInput" 
+                           placeholder="Search...">
+                </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select class="form-select" id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="collected">Collected</option>
+                    <option value="in_transit">In Transit</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <!-- Date Range -->
+            <div class="col-md-3">
+                <label class="form-label">Date Range</label>
+                <select class="form-select" id="dateFilter">
+                    <option value="">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+            </div>
+
+            <!-- Actions -->
+            <div class="col-md-2">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" id="applyFilters">
+                        <i class="bi bi-funnel me-2"></i> Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Date Range (Hidden by default) -->
+        <div class="row g-3 mt-2" id="customDateRange" style="display: none;">
+            <div class="col-md-6">
+                <label class="form-label">From Date</label>
+                <input type="date" class="form-control" id="fromDate">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">To Date</label>
+                <input type="date" class="form-control" id="toDate">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Toggle custom date range
+    $('#dateFilter').change(function() {
+        if ($(this).val() === 'custom') {
+            $('#customDateRange').show();
+        } else {
+            $('#customDateRange').hide();
+        }
+    });
+
+    // Apply filters
+    $('#applyFilters').click(function() {
+        const searchTerm = $('#searchInput').val();
+        const status = $('#statusFilter').val();
+        const dateRange = $('#dateFilter').val();
+        const fromDate = $('#fromDate').val();
+        const toDate = $('#toDate').val();
+
+        // Implement filter logic here
+        console.log('Applying filters:', { searchTerm, status, dateRange, fromDate, toDate });
+        
+        // This would typically trigger a page reload or AJAX call
+        // For now, we'll just show a message
+        alert('Filters applied! (This would reload the data)');
+    });
+
+    // Clear filters
+    $('#clearFilters').click(function() {
+        $('#searchInput').val('');
+        $('#statusFilter').val('');
+        $('#dateFilter').val('');
+        $('#fromDate').val('');
+        $('#toDate').val('');
+        $('#customDateRange').hide();
+    });
+});
+</script>

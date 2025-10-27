@@ -1,0 +1,189 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+        <!-- Brand -->
+        <a class="navbar-brand fw-bold" href="{{ url_for('auth.home') }}">
+            <i class="bi bi-lightning-charge text-warning"></i>
+            ZimDeliver
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navigation Links -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            {% if current_user.is_authenticated %}
+                <!-- Authenticated User Navigation -->
+                <ul class="navbar-nav me-auto">
+                    {% if current_user.user_type == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin.drivers') }}">
+                                <i class="bi bi-people"></i> Drivers
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin.orders') }}">
+                                <i class="bi bi-clipboard-check"></i> Orders
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin.finance') }}">
+                                <i class="bi bi-graph-up"></i> Finance
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin.settings') }}">
+                                <i class="bi bi-gear"></i> Settings
+                            </a>
+                        </li>
+                    {% elif current_user.user_type == 'customer' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('customer.dashboard') }}">
+                                <i class="bi bi-house"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('customer.new_order') }}">
+                                <i class="bi bi-plus-circle"></i> New Order
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('customer.orders') }}">
+                                <i class="bi bi-clipboard"></i> My Orders
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('customer.profile') }}">
+                                <i class="bi bi-person"></i> Profile
+                            </a>
+                        </li>
+                    {% elif current_user.user_type == 'driver' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('driver.dashboard') }}">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('driver.orders') }}">
+                                <i class="bi bi-clipboard-check"></i> Available Orders
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('driver.earnings') }}">
+                                <i class="bi bi-cash-coin"></i> Earnings
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('driver.profile') }}">
+                                <i class="bi bi-person"></i> Profile
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+
+                <!-- User Menu -->
+                <ul class="navbar-nav">
+                    <!-- Notifications -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link position-relative" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationCount">
+                                0
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationsDropdown">
+                            <li><h6 class="dropdown-header">Notifications</h6></li>
+                            <li><div class="dropdown-item text-center" id="notificationsList">
+                                <div class="spinner-border spinner-border-sm" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-center" href="#">View All</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- User Profile -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i>
+                            {% if current_user.user_type == 'customer' %}
+                                {{ current_user.first_name }}
+                            {% elif current_user.user_type == 'driver' %}
+                                {{ current_user.first_name }}
+                            {% else %}
+                                Admin
+                            {% endif %}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="
+                                    {% if current_user.user_type == 'customer' %}
+                                        {{ url_for('customer.profile') }}
+                                    {% elif current_user.user_type == 'driver' %}
+                                        {{ url_for('driver.profile') }}
+                                    {% else %}
+                                        #
+                                    {% endif %}
+                                ">
+                                    <i class="bi bi-person"></i> Profile
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                                    <i class="bi bi-box-arrow-right"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+
+            {% else %}
+                <!-- Guest Navigation -->
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.home') }}">
+                            <i class="bi bi-house"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.login') }}">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-plus"></i> Register
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('auth.register_customer') }}">
+                                    <i class="bi bi-cart"></i> As Customer
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('auth.register_driver') }}">
+                                    <i class="bi bi-bicycle"></i> As Driver
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Theme Toggle -->
+<div class="position-fixed bottom-0 end-0 m-3">
+    <button class="btn btn-primary btn-sm rounded-pill shadow" id="themeToggle" title="Toggle theme">
+        <i class="bi bi-moon-stars"></i>
+    </button>
+</div>

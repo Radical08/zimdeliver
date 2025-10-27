@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block title %}Available Orders - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">📦 Available Orders</h1>
+            <p class="text-muted">Accept new delivery orders and manage your current assignments.</p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if not driver.is_available %}
+            <form method="POST" action="{{ url_for('driver.toggle_availability') }}" class="d-inline">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-circle me-2"></i> Go Online
+                </button>
+            </form>
+            {% endif %}
+            <button class="btn btn-outline-primary" id="refreshOrders">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Orders Tabs -->
+    <ul class="nav nav-tabs mb-4" id="ordersTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="available-tab" data-bs-toggle="tab" data-bs-target="#available" type="button">
+                📦 Available Orders
+                {% if available_orders %}
+                <span class="badge bg-primary ms-1">{{ available_orders|length }}</span>
+                {% endif %}
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="my-orders-tab" data-bs-toggle="tab" data-bs-target="#my-orders" type="button">
+                🚀 My Orders
+                {% if my_orders %}
+                <span class="badge bg-success ms-1">{{ my_orders|length }}</span>
+                {% endif %}
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="ordersTabContent">
+        <!-- Available Orders -->
+        <div class="tab-pane fade show active" id="available" role="tabpanel">
+            {% if not driver.is_available %}
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                You are currently offline. Go online to receive and accept orders.
+            </div>
+            {% endif %}
+
+            {% if available_orders %}
+            <div class="row g-4">
+                {% for order in available_orders %}
+                <div class="col-xl-6">
+                    <div class="card order-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="card-title mb-1">Order #{{ order.id }}</h5>
+                                    <p class="text-muted mb-0">
+                                        <i class="bi bi-clock"></i> 
+                                        {{ order.created_at|time_ago }}
+                                    </p>
+                                </div>
+                                <div class="text-end">
+                                    <div class="h4 text-primary mb-0">R{{ "%.2f"|format(order.total_amount) }}</div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-geo-alt"></i> 
+                                        {{ order.distance_km|default(0)|round(1) }} km
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- Order Details -->
+                            <div class="order-details mb-3">
+                                <div class="row g-2">
+                                    <div class="col-12">
+                                        <strong>Description:</strong>
+                                        <p class="mb-1">{{ order.description }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong><i class="bi bi-geo-alt-fill text-primary"></i> Collection:</strong>
+                                        <small class="d-block text-muted">{{ order.collection_address }}</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong><i class="bi bi-house-check-fill text-success"></i> Delivery:</strong>
+                                        <small class="d-block text-muted">{{ order.delivery_address }}</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Customer Info -->
+                            <div class="customer-info mb-3 p-3 bg-dark rounded">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-person-circle me-2"></i>
+                                    <div>
+                                        <strong>{{ order.customer.first_name }} {{ order.customer.last_name }}</strong>
+                                        <div class="text-muted small">{{ order.customer.phone }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                {% if driver.is_available %}
+                                <form method="POST" action="{{ url_for('driver.accept_order', order_id=order.id) }}">
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="bi bi-check-lg me-2"></i> Accept This Order
+                                    </button>
+                                </form>
+                                {% else %}
+                                <button class="btn btn-secondary w-100" disabled>
+                                    <i class="bi bi-pause-circle me-2"></i> Go Online to Accept Orders
+                                </button>
+                                {% endif %}
+                                
+                                <button class="btn btn-outline-primary" type="button" 
+                                        data-bs-toggle="modal" data-bs-target="#orderModal{{ order.id }}">
+                                    <i class="bi bi-eye me-2"></i> View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Details Modal -->
+                <div class="modal fade" id="orderModal{{ order.id }}" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Order #{{ order.id }} Details</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6>💰 Pricing Breakdown</h6>
+                                        <div class="pricing-breakdown">
+                                            <div class="d-flex justify-content-between">
+                                                <span>Base Fee:</span>
+                                                <strong>R{{ "%.2f"|format(order.base_fee) }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span>Distance ({{ order.distance_km|default(0)|round(1) }} km):</span>
+                                                <strong>R{{ "%.2f"|format(order.distance_fee) }}</strong>
+                                            </div>
+                                            <hr>
+                                            <div class="d-flex justify-content-between h5">
+                                                <span>Total:</span>
+                                                <strong class="text-primary">R{{ "%.2f"|format(order.total_amount) }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between text-muted small">
+                                                <span>Your Earnings:</span>
+                                                <span>R{{ "%.2f"|format(order.total_amount * 0.85) }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6>👤 Customer Information</h6>
+                                        <p>
+                                            <strong>Name:</strong> {{ order.customer.first_name }} {{ order.customer.last_name }}<br>
+                                            <strong>Phone:</strong> {{ order.customer.phone }}<br>
+                                            <strong>Rating:</strong> 
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                            <i class="bi bi-star-half text-warning"></i>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <h6>📍 Collection Address</h6>
+                                        <div class="card bg-dark">
+                                            <div class="card-body">
+                                                {{ order.collection_address }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6>🏠 Delivery Address</h6>
+                                        <div class="card bg-dark">
+                                            <div class="card-body">
+                                                {{ order.delivery_address }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-12">
+                                        <h6>📋 Order Description</h6>
+                                        <div class="card bg-dark">
+                                            <div class="card-body">
+                                                {{ order.description }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                {% if driver.is_available %}
+                                <form method="POST" action="{{ url_for('driver.accept_order', order_id=order.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-check-lg me-2"></i> Accept Order
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-clipboard-x display-1 text-muted"></i>
+                <h4 class="text-muted mt-3">No Available Orders</h4>
+                <p class="text-muted">There are no available orders at the moment. Check back later!</p>
+                {% if not driver.is_available %}
+                <form method="POST" action="{{ url_for('driver.toggle_availability') }}" class="d-inline">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-2"></i> Go Online
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- My Orders -->
+        <div class="tab-pane fade" id="my-orders" role="tabpanel">
+            {% if my_orders %}
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Accepted</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in my_orders %}
+                                <tr>
+                                    <td>
+                                        <strong>#{{ order.id }}</strong>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person-circle me-2"></i>
+                                            <div>
+                                                <div>{{ order.customer.first_name }} {{ order.customer.last_name }}</div>
+                                                <small class="text-muted">{{ order.customer.phone }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong>R{{ "%.2f"|format(order.total_amount) }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-{{ order.status.value }}">
+                                            {{ order.status.value|replace('_', ' ')|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small>{{ order.delivery.accepted_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('driver.active_delivery', order_id=order.id) }}" 
+                                               class="btn btn-outline-primary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('customer.chat', order_id=order.id) }}" 
+                                               class="btn btn-outline-info">
+                                                <i class="bi bi-chat"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-clipboard-check display-1 text-muted"></i>
+                <h4 class="text-muted mt-3">No Assigned Orders</h4>
+                <p class="text-muted">You haven't accepted any orders yet.</p>
+                <a href="#available" class="btn btn-primary" data-bs-toggle="tab">
+                    <i class="bi bi-search me-2"></i> Find Available Orders
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Refresh orders
+    $('#refreshOrders').click(function() {
+        location.reload();
+    });
+
+    // Auto-refresh available orders every 15 seconds
+    setInterval(() => {
+        if ($('#available-tab').hasClass('active')) {
+            location.reload();
+        }
+    }, 15000);
+});
+</script>
+
+<style>
+.order-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--bs-border-color);
+}
+
+.order-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.pricing-breakdown {
+    background: var(--bs-dark);
+    padding: 1rem;
+    border-radius: 0.5rem;
+}
+
+.customer-info {
+    background: linear-gradient(135deg, var(--bs-dark), #1a1a1a);
+}
+</style>
+{% endblock %}

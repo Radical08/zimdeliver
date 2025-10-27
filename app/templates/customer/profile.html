@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Profile Sidebar -->
+        <div class="col-lg-4 col-xl-3">
+            <!-- Profile Card -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <!-- Profile Picture -->
+                    <div class="position-relative d-inline-block mb-3">
+                        <img src="{{ customer.profile_picture if customer.profile_picture else url_for('static', filename='images/default-avatar.png') }}" 
+                             class="rounded-circle" width="120" height="120" alt="Profile Picture" id="profileImage">
+                        <button class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0" 
+                                style="width: 36px; height: 36px;" onclick="document.getElementById('profilePictureInput').click()">
+                            <i class="bi bi-camera"></i>
+                        </button>
+                        <input type="file" id="profilePictureInput" accept="image/*" style="display: none;" onchange="previewProfileImage(this)">
+                    </div>
+                    
+                    <!-- User Info -->
+                    <h4 class="mb-1">{{ customer.first_name }} {{ customer.last_name }}</h4>
+                    <p class="text-muted mb-3">Customer since {{ customer.created_at.strftime('%B %Y') }}</p>
+                    
+                    <!-- Stats -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-4">
+                            <div class="border rounded p-2">
+                                <h5 class="mb-0 text-primary">{{ customer.orders|length }}</h5>
+                                <small class="text-muted">Orders</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-2">
+                                <h5 class="mb-0 text-success">R{{ "%.2f"|format(customer.orders|sum(attribute='total_amount')) }}</h5>
+                                <small class="text-muted">Spent</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-2">
+                                <h5 class="mb-0 text-warning">
+                                    {% set completed_orders = customer.orders|selectattr('status', 'equalto', 'completed')|list %}
+                                    {{ completed_orders|length }}
+                                </h5>
+                                <small class="text-muted">Completed</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">⚡ Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('customer.new_order') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> New Order
+                        </a>
+                        <a href="{{ url_for('customer.orders') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-clipboard"></i> My Orders
+                        </a>
+                        <a href="#" class="btn btn-outline-success">
+                            <i class="bi bi-star"></i> Rate Deliveries
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-8 col-xl-9">
+            <!-- Profile Settings Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">👤 Profile Settings</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="profileForm" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control" name="first_name" 
+                                           value="{{ customer.first_name }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" name="last_name" 
+                                           value="{{ customer.last_name }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">📧 Email Address</label>
+                                    <input type="email" class="form-control" value="{{ customer.email }}" readonly>
+                                    <small class="text-muted">Email cannot be changed</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">📞 Phone Number</label>
+                                    <input type="tel" class="form-control" name="phone" 
+                                           value="{{ customer.phone }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">🏠 Delivery Address</label>
+                            <textarea class="form-control" name="address" rows="3" required>{{ customer.address }}</textarea>
+                            <small class="text-muted">This is your default delivery address</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">📍 Location on Map</label>
+                            <div id="addressMap" style="height: 200px; border-radius: 0.375rem;" class="mb-2"></div>
+                            <small class="text-muted">Drag the marker to set your exact location for better delivery accuracy</small>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Save Changes
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="resetForm()">
+                                <i class="bi bi-arrow-clockwise"></i> Reset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📦 Recent Orders</h5>
+                    <a href="{{ url_for('customer.orders') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if customer.orders %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in customer.orders|sort(attribute='created_at', reverse=true)|slice(5) %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td>{{ order.created_at.strftime('%Y-%m-%d') }}</td>
+                                    <td class="text-truncate" style="max-width: 150px;">{{ order.description }}</td>
+                                    <td>R{{ "%.2f"|format(order.total_amount) }}</td>
+                                    <td>
+                                        <span class="status-badge status-{{ order.status.value }}">
+                                            {{ order.status.value|replace('_', ' ')|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('customer.tracking', order_id=order.id) }}" class="btn btn-outline-primary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            {% if order.status.value == 'delivered' %}
+                                            <button class="btn btn-outline-success" onclick="rateOrder({{ order.id }})">
+                                                <i class="bi bi-star"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-cart-x display-4 text-muted"></i>
+                        <p class="text-muted mt-2">No orders yet</p>
+                        <a href="{{ url_for('customer.new_order') }}" class="btn btn-primary">Place Your First Order</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Account Security -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">🔒 Account Security</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center p-3 border rounded">
+                                <div>
+                                    <h6 class="mb-1">Password</h6>
+                                    <small class="text-muted">Last changed: 2 months ago</small>
+                                </div>
+                                <button class="btn btn-outline-warning btn-sm" onclick="changePassword()">
+                                    Change
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center p-3 border rounded">
+                                <div>
+                                    <h6 class="mb-1">Login Activity</h6>
+                                    <small class="text-muted">Last login: Today</small>
+                                </div>
+                                <button class="btn btn-outline-info btn-sm" onclick="viewLoginActivity()">
+                                    View
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="passwordForm">
+                    <div class="mb-3">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" class="form-control" name="current_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <input type="password" class="form-control" name="new_password" required>
+                        <div class="form-text">Password must be at least 8 characters long</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control" name="confirm_password" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="updatePassword()">Update Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let map;
+let addressMarker;
+
+function initMap() {
+    // Initialize map centered on customer's location or BeitBridge
+    const defaultLat = {{ customer.latitude if customer.latitude else -22.2167 }};
+    const defaultLng = {{ customer.longitude if customer.longitude else 30.0000 }};
+    
+    map = L.map('addressMap').setView([defaultLat, defaultLng], 15);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Add marker for customer's address
+    addressMarker = L.marker([defaultLat, defaultLng], {
+        draggable: true
+    }).addTo(map);
+    
+    // Update form fields when marker is dragged
+    addressMarker.on('dragend', function(event) {
+        const marker = event.target;
+        const position = marker.getLatLng();
+        
+        // In a real app, you would update the form fields or make a reverse geocode request
+        console.log('New position:', position.lat, position.lng);
+    });
+    
+    // Add click event to map to move marker
+    map.on('click', function(event) {
+        addressMarker.setLatLng(event.latlng);
+    });
+}
+
+function previewProfileImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('profileImage').src = e.target.result;
+            // In a real app, you would upload the image here
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function changePassword() {
+    const modal = new bootstrap.Modal(document.getElementById('changePasswordModal'));
+    modal.show();
+}
+
+function updatePassword() {
+    const form = document.getElementById('passwordForm');
+    const formData = new FormData(form);
+    
+    // Validate passwords match
+    if (formData.get('new_password') !== formData.get('confirm_password')) {
+        alert('New passwords do not match!');
+        return;
+    }
+    
+    // In a real app, you would send this to the server
+    fetch('/api/change-password', {
+        method: 'POST',
+        body: formData
+    }).then(response => {
+        if (response.ok) {
+            alert('Password updated successfully!');
+            bootstrap.Modal.getInstance(document.getElementById('changePasswordModal')).hide();
+            form.reset();
+        } else {
+            alert('Error updating password');
+        }
+    }).catch(error => {
+        console.error('Error:', error);
+        alert('Error updating password');
+    });
+}
+
+function viewLoginActivity() {
+    alert('Login activity feature would be implemented here');
+}
+
+function rateOrder(orderId) {
+    alert('Rating feature for order ' + orderId + ' would be implemented here');
+}
+
+function resetForm() {
+    if (confirm('Reset all changes?')) {
+        location.reload();
+    }
+}
+
+// Form submission
+document.getElementById('profileForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    // Add location data
+    if (addressMarker) {
+        const position = addressMarker.getLatLng();
+        formData.append('latitude', position.lat);
+        formData.append('longitude', position.lng);
+    }
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="bi bi-arrow-clockwise spin"></i> Saving...';
+    submitBtn.disabled = true;
+    
+    // In a real app, you would send this to the server
+    setTimeout(() => {
+        alert('Profile updated successfully!');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }, 1000);
+});
+
+$(document).ready(function() {
+    initMap();
+});
+</script>
+
+<style>
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.status-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+#addressMap {
+    border: 1px solid var(--bs-border-color);
+}
+</style>
+{% endblock %}

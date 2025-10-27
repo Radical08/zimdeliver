@@ -1,0 +1,457 @@
+{% extends "base.html" %}
+
+{% block title %}Track Order #{{ order.id }} - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">📍 Track Order #{{ order.id }}</h1>
+            <p class="text-muted">Real-time tracking of your delivery</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('customer.chat', order_id=order.id) }}" class="btn btn-outline-primary">
+                <i class="bi bi-chat-dots"></i> Chat with Driver
+            </a>
+            <button class="btn btn-outline-secondary" id="refreshTracking">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Map Section -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🗺️ Live Tracking Map</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div id="trackingMap" style="height: 500px; width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Details & Status -->
+        <div class="col-lg-4">
+            <!-- Order Status -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📦 Order Status</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Status Timeline -->
+                    <div class="timeline">
+                        <div class="timeline-item {% if order.status.value in ['accepted', 'collected', 'in_transit', 'delivered', 'completed'] %}completed{% endif %}">
+                            <div class="timeline-marker bg-primary">
+                                <i class="bi bi-clipboard-check"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Order Placed</h6>
+                                <small class="text-muted">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item {% if order.status.value in ['accepted', 'collected', 'in_transit', 'delivered', 'completed'] %}completed{% endif %}">
+                            <div class="timeline-marker bg-info">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Driver Assigned</h6>
+                                <small class="text-muted">
+                                    {% if order.delivery and order.delivery.accepted_at %}
+                                        {{ order.delivery.accepted_at.strftime('%Y-%m-%d %H:%M') }}
+                                    {% else %}
+                                        Waiting for driver...
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item {% if order.status.value in ['collected', 'in_transit', 'delivered', 'completed'] %}completed{% endif %}">
+                            <div class="timeline-marker bg-warning">
+                                <i class="bi bi-box-seam"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Order Collected</h6>
+                                <small class="text-muted">
+                                    {% if order.delivery and order.delivery.collected_at %}
+                                        {{ order.delivery.collected_at.strftime('%Y-%m-%d %H:%M') }}
+                                    {% else %}
+                                        Waiting for collection...
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item {% if order.status.value in ['in_transit', 'delivered', 'completed'] %}completed{% endif %}">
+                            <div class="timeline-marker bg-warning">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>In Transit</h6>
+                                <small class="text-muted">
+                                    {% if order.status.value == 'in_transit' %}
+                                        On the way to you
+                                    {% else %}
+                                        Not yet in transit
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item {% if order.status.value in ['delivered', 'completed'] %}completed{% endif %}">
+                            <div class="timeline-marker bg-success">
+                                <i class="bi bi-house-check"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Delivered</h6>
+                                <small class="text-muted">
+                                    {% if order.delivery and order.delivery.delivered_at %}
+                                        {{ order.delivery.delivered_at.strftime('%Y-%m-%d %H:%M') }}
+                                    {% else %}
+                                        Not delivered yet
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Status -->
+                    <div class="alert alert-{% if order.status.value == 'delivered' %}success{% elif order.status.value == 'cancelled' %}danger{% else %}info{% endif %} mt-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <div>
+                                <strong>Current Status:</strong> 
+                                <span class="status-badge status-{{ order.status.value }}">
+                                    {{ order.status.value|replace('_', ' ')|title }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Driver Information -->
+            {% if order.delivery and order.delivery.driver %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">🏍️ Driver Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="{{ order.delivery.driver.profile_picture if order.delivery.driver.profile_picture else url_for('static', filename='images/default-avatar.png') }}" 
+                             class="rounded-circle me-3" width="60" height="60" alt="Driver">
+                        <div>
+                            <h6 class="mb-1">{{ order.delivery.driver.first_name }} {{ order.delivery.driver.last_name }}</h6>
+                            <p class="text-muted mb-0">
+                                <i class="bi bi-star-fill text-warning"></i>
+                                {{ "%.1f"|format(order.delivery.driver.rating) }} Rating
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <small class="text-muted">Phone</small>
+                            <div class="fw-bold">{{ order.delivery.driver.phone }}</div>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted">Vehicle</small>
+                            <div class="fw-bold">{{ order.delivery.driver.bike_model }}</div>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted">Deliveries Completed</small>
+                            <div class="fw-bold">{{ order.delivery.driver.total_deliveries }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <a href="tel:{{ order.delivery.driver.phone }}" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                            <i class="bi bi-telephone"></i> Call Driver
+                        </a>
+                        <a href="{{ url_for('customer.chat', order_id=order.id) }}" class="btn btn-outline-success btn-sm w-100">
+                            <i class="bi bi-chat-dots"></i> Message Driver
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Order Details -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">📋 Order Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">Order Description</small>
+                        <div class="fw-bold">{{ order.description }}</div>
+                    </div>
+                    
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <small class="text-muted">Base Fee</small>
+                            <div class="fw-bold">R{{ "%.2f"|format(order.base_fee) }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Distance Fee</small>
+                            <div class="fw-bold">R{{ "%.2f"|format(order.distance_fee) }}</div>
+                        </div>
+                        <div class="col-12">
+                            <hr class="my-2">
+                            <small class="text-muted">Total Amount</small>
+                            <div class="fw-bold text-success h5">R{{ "%.2f"|format(order.total_amount) }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <small class="text-muted">Collection Address</small>
+                        <div class="small">{{ order.collection_address }}</div>
+                    </div>
+                    
+                    <div class="mt-2">
+                        <small class="text-muted">Delivery Address</small>
+                        <div class="small">{{ order.delivery_address }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estimated Arrival -->
+            {% if order.status.value in ['accepted', 'collected', 'in_transit'] %}
+            <div class="card mt-4 border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">⏰ Estimated Arrival</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div id="etaDisplay" class="h4 text-warning mb-2">Calculating...</div>
+                    <small class="text-muted">Based on current location and traffic</small>
+                    <div class="progress mt-2" style="height: 6px;">
+                        <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated" 
+                             style="width: 60%" id="etaProgress"></div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--bs-border-color);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.timeline-item.completed .timeline-marker {
+    background-color: var(--bs-success) !important;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2rem;
+    top: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.8rem;
+}
+
+.timeline-content {
+    padding-left: 1rem;
+}
+
+#trackingMap {
+    border-radius: 0 0 0.375rem 0.375rem;
+}
+
+.progress-bar-animated {
+    animation: progress-bar-stripes 1s linear infinite;
+}
+
+@keyframes progress-bar-stripes {
+    0% { background-position: 1rem 0; }
+    100% { background-position: 0 0; }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let map;
+let driverMarker;
+let routePolyline;
+
+function initMap() {
+    // Initialize the map centered on BeitBridge
+    map = L.map('trackingMap').setView([-22.2167, 30.0000], 13);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Add collection point marker
+    const collectionIcon = L.divIcon({
+        html: '<i class="bi bi-geo-alt-fill text-primary" style="font-size: 24px;"></i>',
+        iconSize: [24, 24],
+        className: 'collection-marker'
+    });
+    
+    L.marker([{{ order.collection_latitude }}, {{ order.collection_longitude }}], {
+        icon: collectionIcon
+    }).addTo(map).bindPopup('📍 Collection Point');
+    
+    // Add delivery point marker
+    const deliveryIcon = L.divIcon({
+        html: '<i class="bi bi-house-check-fill text-success" style="font-size: 24px;"></i>',
+        iconSize: [24, 24],
+        className: 'delivery-marker'
+    });
+    
+    L.marker([{{ order.delivery_latitude }}, {{ order.delivery_longitude }}], {
+        icon: deliveryIcon
+    }).addTo(map).bindPopup('🏠 Delivery Point');
+    
+    // Add driver marker if location available
+    {% if driver_location %}
+    updateDriverLocation({{ driver_location.lat }}, {{ driver_location.lng }});
+    {% endif %}
+    
+    // Fit map to show both points
+    const bounds = L.latLngBounds([
+        [{{ order.collection_latitude }}, {{ order.collection_longitude }}],
+        [{{ order.delivery_latitude }}, {{ order.delivery_longitude }}]
+    ]);
+    map.fitBounds(bounds, { padding: [20, 20] });
+}
+
+function updateDriverLocation(lat, lng) {
+    const driverIcon = L.divIcon({
+        html: '<i class="bi bi-bicycle text-warning" style="font-size: 20px;"></i>',
+        iconSize: [20, 20],
+        className: 'driver-marker'
+    });
+    
+    if (driverMarker) {
+        driverMarker.setLatLng([lat, lng]);
+    } else {
+        driverMarker = L.marker([lat, lng], {
+            icon: driverIcon
+        }).addTo(map).bindPopup('🏍️ Driver Location');
+    }
+}
+
+function updateETA(distance, duration) {
+    const etaDisplay = document.getElementById('etaDisplay');
+    const etaProgress = document.getElementById('etaProgress');
+    
+    if (distance && duration) {
+        const now = new Date();
+        const arrivalTime = new Date(now.getTime() + duration * 60000);
+        
+        etaDisplay.textContent = arrivalTime.toLocaleTimeString([], { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
+        
+        // Simulate progress (in real app, this would be based on actual progress)
+        const progress = Math.min(90, (distance / 10) * 100); // Example calculation
+        etaProgress.style.width = progress + '%';
+    }
+}
+
+function fetchTrackingUpdate() {
+    fetch(`/api/order/{{ order.id }}/status`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.driver_location) {
+                updateDriverLocation(data.driver_location.lat, data.driver_location.lng);
+                
+                // Calculate ETA (simplified)
+                const distance = calculateDistance(
+                    data.driver_location.lat, 
+                    data.driver_location.lng,
+                    {{ order.delivery_latitude }}, 
+                    {{ order.delivery_longitude }}
+                );
+                const duration = distance * 2; // 2 minutes per km
+                updateETA(distance, duration);
+            }
+            
+            // Update status if changed
+            if (data.status !== '{{ order.status.value }}') {
+                location.reload(); // Simple refresh for status changes
+            }
+        })
+        .catch(error => console.error('Error fetching tracking update:', error));
+}
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    // Simplified distance calculation (Haversine would be better)
+    return Math.sqrt(Math.pow(lat2 - lat1, 2) + Math.pow(lon2 - lon1, 2)) * 111; // Rough km conversion
+}
+
+$(document).ready(function() {
+    initMap();
+    
+    // Refresh tracking every 10 seconds
+    setInterval(fetchTrackingUpdate, 10000);
+    
+    $('#refreshTracking').click(function() {
+        fetchTrackingUpdate();
+        $(this).find('i').addClass('spin');
+        setTimeout(() => {
+            $(this).find('i').removeClass('spin');
+        }, 1000);
+    });
+    
+    // Auto-refresh page every 30 seconds for status updates
+    setInterval(() => {
+        fetchTrackingUpdate();
+    }, 30000);
+});
+</script>
+
+<style>
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.collection-marker, .delivery-marker, .driver-marker {
+    background: transparent;
+    border: none;
+}
+
+.leaflet-popup-content {
+    font-family: inherit;
+}
+</style>
+{% endblock %}

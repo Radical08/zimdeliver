@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to ZimDeliver - BeitBridge Delivery{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Hero Section -->
+    <section class="hero-section bg-gradient text-white py-5">
+        <div class="container py-5">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">
+                        🚀 Fast Delivery in BeitBridge
+                    </h1>
+                    <p class="lead mb-4">
+                        Connect with reliable motorbike drivers for quick and affordable delivery services. 
+                        Cash on delivery. No digital payments required.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{{ url_for('auth.register_customer') }}" class="btn btn-primary btn-lg">
+                            📦 Order Delivery
+                        </a>
+                        <a href="{{ url_for('auth.register_driver') }}" class="btn btn-outline-light btn-lg">
+                            🏍️ Become a Driver
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="hero-image">
+                        <i class="bi bi-bicycle display-1 text-warning"></i>
+                        <i class="bi bi-geo-alt display-1 text-success mx-4"></i>
+                        <i class="bi bi-house-check display-1 text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5 bg-dark">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">🌟 Why Choose ZimDeliver?</h2>
+                <p class="text-muted">Fast, reliable, and designed for BeitBridge</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card text-center p-4 rounded">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-cash-coin display-4 text-success"></i>
+                        </div>
+                        <h4>💰 Cash on Delivery</h4>
+                        <p class="text-muted">No digital payments needed. Pay when your order arrives.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card text-center p-4 rounded">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-lightning-charge display-4 text-warning"></i>
+                        </div>
+                        <h4>⚡ Fast Delivery</h4>
+                        <p class="text-muted">Motorbike drivers ensure quick delivery across BeitBridge.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card text-center p-4 rounded">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-map display-4 text-primary"></i>
+                        </div>
+                        <h4>📍 Real-time Tracking</h4>
+                        <p class="text-muted">Track your delivery in real-time with live location updates.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card text-center p-4 rounded">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-chat-dots display-4 text-info"></i>
+                        </div>
+                        <h4>💬 Live Chat</h4>
+                        <p class="text-muted">Chat directly with your driver. Voice and image support.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card text-center p-4 rounded">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-shield-check display-4 text-success"></i>
+                        </div>
+                        <h4>🔒 Verified Drivers</h4>
+                        <p class="text-muted">All drivers are verified and approved by our admin team.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card text-center p-4 rounded">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-phone display-4 text-purple"></i>
+                        </div>
+                        <h4>📱 PWA Support</h4>
+                        <p class="text-muted">Install our app on your phone for quick access.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="py-5 bg-gradient-reverse">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">🔄 How It Works</h2>
+                <p class="text-muted">Simple steps for fast delivery</p>
+            </div>
+            
+            <div class="row align-items-center">
+                <div class="col-lg-3 text-center">
+                    <div class="step-card p-4 rounded">
+                        <div class="step-number">1</div>
+                        <i class="bi bi-clipboard-plus display-4 text-primary mb-3"></i>
+                        <h5>Create Order</h5>
+                        <p class="text-muted">Describe what you need delivered and provide addresses</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 text-center">
+                    <div class="step-card p-4 rounded">
+                        <div class="step-number">2</div>
+                        <i class="bi bi-person-check display-4 text-success mb-3"></i>
+                        <h5>Driver Accepts</h5>
+                        <p class="text-muted">Available drivers nearby will accept your order</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 text-center">
+                    <div class="step-card p-4 rounded">
+                        <div class="step-number">3</div>
+                        <i class="bi bi-geo-alt display-4 text-warning mb-3"></i>
+                        <h5>Track Delivery</h5>
+                        <p class="text-muted">Follow your delivery in real-time on the map</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 text-center">
+                    <div class="step-card p-4 rounded">
+                        <div class="step-number">4</div>
+                        <i class="bi bi-box-seam display-4 text-info mb-3"></i>
+                        <h5>Receive & Pay</h5>
+                        <p class="text-muted">Get your items and pay cash to the driver</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="py-5 bg-dark">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">💵 Transparent Pricing</h2>
+                <p class="text-muted">No hidden fees. Pay only for what you use.</p>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="pricing-card p-4 rounded text-center">
+                        <h4 class="text-warning">🏍️ Delivery Fees</h4>
+                        <div class="price-display my-4">
+                            <span class="h1 fw-bold text-primary">R30</span>
+                            <span class="text-muted">base fee</span>
+                        </div>
+                        <ul class="list-unstyled text-start">
+                            <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i> R30 base delivery fee</li>
+                            <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i> + R5 per kilometer</li>
+                            <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i> No additional charges</li>
+                            <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i> Price calculated upfront</li>
+                        </ul>
+                        <div class="mt-4">
+                            <small class="text-muted">15% commission goes to platform maintenance</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5 bg-primary text-white">
+        <div class="container text-center">
+            <h2 class="fw-bold mb-4">Ready to Get Started?</h2>
+            <p class="lead mb-4">Join hundreds of satisfied customers and drivers in BeitBridge</p>
+            <div class="d-flex justify-content-center flex-wrap gap-3">
+                <a href="{{ url_for('auth.register_customer') }}" class="btn btn-light btn-lg">
+                    📦 Start Ordering
+                </a>
+                <a href="{{ url_for('auth.register_driver') }}" class="btn btn-outline-light btn-lg">
+                    🏍️ Drive With Us
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+                    🔐 Login
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+}
+
+.feature-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    transition: transform 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+}
+
+.step-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    position: relative;
+}
+
+.step-number {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #4f46e5;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.pricing-card {
+    background: var(--bs-body-bg);
+    border: 2px solid #4f46e5;
+}
+
+.bg-gradient-reverse {
+    background: linear-gradient(135deg, var(--bs-dark) 0%, var(--bs-body-bg) 100%);
+}
+
+.text-purple {
+    color: #8b5cf6 !important;
+}
+</style>
+{% endblock %}

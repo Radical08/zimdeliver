@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Driver Verification - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">🪪 Driver Verification</h1>
+            <p class="text-muted">Review and verify driver documents and information.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" id="refreshVerification">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Verification Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="card bg-warning text-dark text-center py-3">
+                <h4 class="mb-0">{{ pending_count }}</h4>
+                <small>Pending Review</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card bg-success text-white text-center py-3">
+                <h4 class="mb-0">{{ approved_count }}</h4>
+                <small>Approved Today</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card bg-danger text-white text-center py-3">
+                <h4 class="mb-0">{{ rejected_count }}</h4>
+                <small>Rejected Today</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card bg-info text-white text-center py-3">
+                <h4 class="mb-0">{{ total_count }}</h4>
+                <small>Total This Week</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verification Queue -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">⏳ Verification Queue</h5>
+            <div class="d-flex gap-2">
+                <select class="form-select form-select-sm" id="filterStatus">
+                    <option value="all">All Status</option>
+                    <option value="pending" selected>Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if drivers %}
+            <div class="row g-4">
+                {% for driver in drivers %}
+                <div class="col-xl-6">
+                    <div class="card verification-card">
+                        <div class="card-body">
+                            <!-- Driver Header -->
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ driver.profile_picture if driver.profile_picture else url_for('static', filename='images/default-avatar.png') }}" 
+                                         class="rounded-circle me-3" width="60" height="60" alt="Driver">
+                                    <div>
+                                        <h5 class="mb-1">{{ driver.first_name }} {{ driver.last_name }}</h5>
+                                        <p class="text-muted mb-0">
+                                            <i class="bi bi-telephone"></i> {{ driver.phone }}
+                                        </p>
+                                        <p class="text-muted mb-0">
+                                            <i class="bi bi-envelope"></i> {{ driver.email }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-{{ 'warning' if driver.status.value == 'pending' else 'success' if driver.status.value == 'active' else 'danger' }}">
+                                        {{ driver.status.value|title }}
+                                    </span>
+                                    <div class="mt-1">
+                                        <small class="text-muted">{{ driver.created_at.strftime('%Y-%m-%d') }}</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Personal Information -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">ID Number</label>
+                                    <div class="fw-bold">{{ driver.id_number }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">License Number</label>
+                                    <div class="fw-bold">{{ driver.license_number }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Vehicle Information -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Bike Model</label>
+                                    <div class="fw-bold">{{ driver.bike_model }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Registration</label>
+                                    <div class="fw-bold">{{ driver.bike_registration }}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Color</label>
+                                    <div class="fw-bold">{{ driver.bike_color }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Document Images -->
+                            <div class="row g-3 mb-4">
+                                {% if driver.profile_picture %}
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Profile Picture</label>
+                                    <div>
+                                        <img src="{{ url_for('static', filename='uploads/drivers/' + driver.profile_picture) }}" 
+                                             class="img-thumbnail w-100" style="max-height: 150px; object-fit: cover;" 
+                                             alt="Profile Picture" data-bs-toggle="modal" data-bs-target="#imageModal{{ driver.id }}_profile">
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if driver.bike_picture %}
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Bike Picture</label>
+                                    <div>
+                                        <img src="{{ url_for('static', filename='uploads/vehicles/' + driver.bike_picture) }}" 
+                                             class="img-thumbnail w-100" style="max-height: 150px; object-fit: cover;" 
+                                             alt="Bike Picture" data-bs-toggle="modal" data-bs-target="#imageModal{{ driver.id }}_bike">
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Verification Actions -->
+                            {% if driver.status.value == 'pending' %}
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <form method="POST" action="{{ url_for('admin.verify_driver', driver_id=driver.id) }}" class="me-2">
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-check-lg"></i> Approve
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.reject_driver', driver_id=driver.id) }}">
+                                    <button type="submit" class="btn btn-outline-danger" 
+                                            onclick="return confirm('Are you sure you want to reject {{ driver.first_name }}\'s application?')">
+                                        <i class="bi bi-x-lg"></i> Reject
+                                    </button>
+                                </form>
+                                <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#notesModal{{ driver.id }}">
+                                    <i class="bi bi-chat"></i> Notes
+                                </button>
+                            </div>
+                            {% elif driver.status.value == 'active' %}
+                            <div class="alert alert-success mb-0">
+                                <i class="bi bi-check-circle"></i> Approved on {{ driver.updated_at.strftime('%Y-%m-%d %H:%M') }}
+                            </div>
+                            {% elif driver.status.value == 'rejected' %}
+                            <div class="alert alert-danger mb-0">
+                                <i class="bi bi-x-circle"></i> Rejected on {{ driver.updated_at.strftime('%Y-%m-%d %H:%M') }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Image Modal -->
+                    {% if driver.profile_picture %}
+                    <div class="modal fade" id="imageModal{{ driver.id }}_profile" tabindex="-1">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Profile Picture - {{ driver.first_name }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <img src="{{ url_for('static', filename='uploads/drivers/' + driver.profile_picture) }}" 
+                                         class="img-fluid" alt="Profile Picture">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if driver.bike_picture %}
+                    <div class="modal fade" id="imageModal{{ driver.id }}_bike" tabindex="-1">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Bike Picture - {{ driver.bike_model }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <img src="{{ url_for('static', filename='uploads/vehicles/' + driver.bike_picture) }}" 
+                                         class="img-fluid" alt="Bike Picture">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Notes Modal -->
+                    <div class="modal fade" id="notesModal{{ driver.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Verification Notes</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Internal Notes</label>
+                                        <textarea class="form-control" rows="4" placeholder="Add verification notes..."></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Rejection Reason (if applicable)</label>
+                                        <select class="form-select">
+                                            <option value="">Select reason...</option>
+                                            <option value="documents">Incomplete Documents</option>
+                                            <option value="id">Invalid ID</option>
+                                            <option value="license">Invalid License</option>
+                                            <option value="vehicle">Vehicle Issues</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    <button type="button" class="btn btn-primary">Save Notes</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-people display-1 text-muted"></i>
+                <h4 class="text-muted mt-3">No Drivers to Verify</h4>
+                <p class="text-muted">All driver applications have been processed.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bulk Actions -->
+    {% if drivers and drivers|selectattr('status', 'equalto', 'pending')|list %}
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">🚀 Bulk Actions</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <button class="btn btn-outline-success w-100" onclick="bulkApprove()">
+                        <i class="bi bi-check-all"></i> Approve All Pending
+                    </button>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-outline-warning w-100" onclick="requestMoreInfo()">
+                        <i class="bi bi-info-circle"></i> Request More Info
+                    </button>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-outline-danger w-100" onclick="bulkReject()">
+                        <i class="bi bi-x-circle"></i> Reject All Pending
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.verification-card {
+    border-left: 4px solid var(--bs-warning);
+    transition: transform 0.2s ease;
+}
+
+.verification-card:hover {
+    transform: translateY(-2px);
+}
+
+.verification-card.approved {
+    border-left-color: var(--bs-success);
+}
+
+.verification-card.rejected {
+    border-left-color: var(--bs-danger);
+}
+
+.img-thumbnail {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.img-thumbnail:hover {
+    transform: scale(1.05);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function bulkApprove() {
+    if (confirm('Approve all pending driver applications?')) {
+        // Implement bulk approval
+        alert('Bulk approval initiated...');
+    }
+}
+
+function bulkReject() {
+    if (confirm('Reject all pending driver applications?')) {
+        // Implement bulk rejection
+        alert('Bulk rejection initiated...');
+    }
+}
+
+function requestMoreInfo() {
+    if (confirm('Send information request to all pending drivers?')) {
+        // Implement info request
+        alert('Information requests sent...');
+    }
+}
+
+$(document).ready(function() {
+    $('#refreshVerification').click(function() {
+        location.reload();
+    });
+
+    $('#filterStatus').change(function() {
+        const status = $(this).val();
+        $('.verification-card').show();
+        
+        if (status !== 'all') {
+            $('.verification-card').each(function() {
+                const cardStatus = $(this).find('.badge').text().toLowerCase();
+                if (!cardStatus.includes(status)) {
+                    $(this).hide();
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

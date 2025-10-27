@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold">🔒 Privacy Policy</h1>
+               <p class="lead text-muted">Last updated: {{ now.strftime('%B %d, %Y') }}</p>
+            </div>
+
+            <div class="card shadow border-0">
+                <div class="card-body p-5">
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">📝 Important Notice</h6>
+                        <p class="mb-0">
+                            This Privacy Policy explains how ZimDeliver collects, uses, and protects your personal information.
+                            By using our services, you agree to the terms outlined in this policy.
+                        </p>
+                    </div>
+
+                    <h3 class="fw-bold mb-4 mt-5">1. Information We Collect</h3>
+                    
+                    <h5 class="fw-bold mb-3">Personal Information</h5>
+                    <ul class="mb-4">
+                        <li><strong>For Customers:</strong> Name, email, phone number, delivery address</li>
+                        <li><strong>For Drivers:</strong> Name, email, phone number, ID number, driver's license, vehicle information, photos</li>
+                        <li><strong>For All Users:</strong> Account credentials, profile information</li>
+                    </ul>
+
+                    <h5 class="fw-bold mb-3">Delivery Information</h5>
+                    <ul class="mb-4">
+                        <li>Pickup and delivery locations</li>
+                        <li>Item descriptions and delivery instructions</li>
+                        <li>Payment amounts and commission details</li>
+                        <li>Delivery status and timestamps</li>
+                    </ul>
+
+                    <h5 class="fw-bold mb-3">Location Data</h5>
+                    <ul class="mb-4">
+                        <li>Real-time location tracking during active deliveries</li>
+                        <li>Delivery route information</li>
+                        <li>Driver availability locations</li>
+                    </ul>
+
+                    <h5 class="fw-bold mb-3">Communication Data</h5>
+                    <ul class="mb-4">
+                        <li>Chat messages between customers and drivers</li>
+                        <li>Voice messages and images shared in chat</li>
+                        <li>Customer support communications</li>
+                    </ul>
+
+                    <h3 class="fw-bold mb-4 mt-5">2. How We Use Your Information</h3>
+                    <ul class="mb-4">
+                        <li>To provide and improve our delivery services</li>
+                        <li>To facilitate communication between customers and drivers</li>
+                        <li>To process payments and calculate commissions</li>
+                        <li>To verify driver identities and ensure safety</li>
+                        <li>To provide customer support and resolve issues</li>
+                        <li>To send important notifications about your orders</li>
+                        <li>To analyze and improve our service quality</li>
+                    </ul>
+
+                    <h3 class="fw-bold mb-4 mt-5">3. Information Sharing</h3>
+                    <p class="mb-4">
+                        We do not sell your personal information to third parties. We may share information in the following circumstances:
+                    </p>
+                    <ul class="mb-4">
+                        <li><strong>Between Users:</strong> Necessary information is shared between customers and drivers to facilitate deliveries</li>
+                        <li><strong>Service Providers:</strong> With trusted partners who help us operate our platform</li>
+                        <li><strong>Legal Requirements:</strong> When required by law or to protect our rights and safety</li>
+                        <li><strong>Business Transfers:</strong> In connection with a merger or sale of our business</li>
+                    </ul>
+
+                    <h3 class="fw-bold mb-4 mt-5">4. Data Security</h3>
+                    <p class="mb-4">
+                        We implement appropriate security measures to protect your personal information:
+                    </p>
+                    <ul class="mb-4">
+                        <li>Encryption of sensitive data</li>
+                        <li>Secure server infrastructure</li>
+                        <li>Regular security assessments</li>
+                        <li>Access controls and authentication</li>
+                    </ul>
+
+                    <h3 class="fw-bold mb-4 mt-5">5. Your Rights</h3>
+                    <p class="mb-4">You have the right to:</p>
+                    <ul class="mb-4">
+                        <li>Access and review your personal information</li>
+                        <li>Update or correct inaccurate information</li>
+                        <li>Request deletion of your account and data</li>
+                        <li>Opt-out of promotional communications</li>
+                        <li>Export your data in a portable format</li>
+                    </ul>
+
+                    <h3 class="fw-bold mb-4 mt-5">6. Data Retention</h3>
+                    <p class="mb-4">
+                        We retain your personal information for as long as necessary to provide our services 
+                        and comply with legal obligations. You can request account deletion at any time.
+                    </p>
+
+                    <h3 class="fw-bold mb-4 mt-5">7. Contact Us</h3>
+                    <p class="mb-4">
+                        If you have any questions about this Privacy Policy or your personal information, 
+                        please contact us at:
+                    </p>
+                    <ul class="mb-4">
+                        <li>Email: privacy@zimdeliver.com</li>
+                        <li>Address: BeitBridge, Zimbabwe</li>
+                        <li>Phone: +263 XXX XXX XXX</li>
+                    </ul>
+
+                    <h3 class="fw-bold mb-4 mt-5">8. Changes to This Policy</h3>
+                    <p class="mb-4">
+                        We may update this Privacy Policy from time to time. We will notify you of any 
+                        significant changes by posting the new policy on our platform and updating the 
+                        "Last updated" date.
+                    </p>
+
+                    <div class="alert alert-warning mt-5">
+                        <h6 class="alert-heading">⚠️ Consent</h6>
+                        <p class="mb-0">
+                            By using ZimDeliver, you consent to the collection and use of your information 
+                            as described in this Privacy Policy.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

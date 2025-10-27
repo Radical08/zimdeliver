@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block title %}Register - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow border-0">
+                <div class="card-header bg-gradient text-white text-center py-4">
+                    <h3 class="mb-0">🚀 Join ZimDeliver</h3>
+                    <p class="mb-0 mt-2">Choose your account type to get started</p>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Registration Options -->
+                    <div class="row g-4">
+                        <!-- Customer Registration Card -->
+                        <div class="col-md-6">
+                            <div class="card h-100 border-primary">
+                                <div class="card-header bg-primary text-white text-center">
+                                    <i class="bi bi-cart display-4"></i>
+                                    <h4 class="mt-3 mb-0">📦 Customer</h4>
+                                </div>
+                                <div class="card-body text-center">
+                                    <p class="card-text">
+                                        Order deliveries from anywhere in BeitBridge. Fast, reliable, and cash on delivery.
+                                    </p>
+                                    <ul class="list-unstyled text-start mb-4">
+                                        <li class="mb-2"><i class="bi bi-check text-success me-2"></i> Quick delivery ordering</li>
+                                        <li class="mb-2"><i class="bi bi-check text-success me-2"></i> Real-time tracking</li>
+                                        <li class="mb-2"><i class="bi bi-check text-success me-2"></i> Cash on delivery</li>
+                                        <li class="mb-2"><i class="bi bi-check text-success me-2"></i> Live chat with drivers</li>
+                                        <li><i class="bi bi-check text-success me-2"></i> No subscription fees</li>
+                                    </ul>
+                                </div>
+                                <div class="card-footer bg-transparent border-0 text-center">
+                                    <a href="{{ url_for('auth.register_customer') }}" class="btn btn-primary btn-lg w-100">
+                                        Join as Customer
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Driver Registration Card -->
+                        <div class="col-md-6">
+                            <div class="card h-100 border-warning">
+                                <div class="card-header bg-warning text-dark text-center">
+                                    <i class="bi bi-bicycle display-4"></i>
+                                    <h4 class="mt-3 mb-0">🏍️ Driver</h4>
+                                </div>
+                                <div class="card-body text-center">
+                                    <p class="card-text">
+                                        Become a delivery driver and start earning money on your schedule in BeitBridge.
+                                    </p>
+                                    <ul class="list-unstyled text-start mb-4">
+                                        <li class="mb-2"><i class="bi bi-check text-success me-2"></i> Flexible working hours</li>
+                                        <li class="mb-2"><i class="bi bi-check text-success me-2"></i> Weekly earnings</li>
+                                        <li class="mb-2"><i class="bi bi-check text-success me-2"></i> 15% commission rate</li>
+                                        <li class="mb-2"><i class="bi bi-check text-success me-2"></i> Real-time order alerts</li>
+                                        <li><i class="bi bi-check text-success me-2"></i> Customer ratings system</li>
+                                    </ul>
+                                </div>
+                                <div class="card-footer bg-transparent border-0 text-center">
+                                    <a href="{{ url_for('auth.register_driver') }}" class="btn btn-warning btn-lg w-100">
+                                        Become a Driver
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Table -->
+                    <div class="card mt-4">
+                        <div class="card-header text-center">
+                            <h5 class="mb-0">📊 Plan Comparison</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Feature</th>
+                                            <th class="text-center">📦 Customer</th>
+                                            <th class="text-center">🏍️ Driver</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Account Type</td>
+                                            <td class="text-center text-success">Order Deliveries</td>
+                                            <td class="text-center text-warning">Deliver Orders</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Registration Fee</td>
+                                            <td class="text-center text-success">FREE</td>
+                                            <td class="text-center text-success">FREE</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Verification Required</td>
+                                            <td class="text-center text-muted">No</td>
+                                            <td class="text-center text-info">Yes (ID & License)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Earning Potential</td>
+                                            <td class="text-center text-muted">N/A</td>
+                                            <td class="text-center text-success">R30+ per delivery</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Commission</td>
+                                            <td class="text-center text-muted">N/A</td>
+                                            <td class="text-center">15% platform fee</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Payment Method</td>
+                                            <td class="text-center">Cash on Delivery</td>
+                                            <td class="text-center">Weekly Payout</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Support</td>
+                                            <td class="text-center text-success">24/7 Chat & Phone</td>
+                                            <td class="text-center text-success">24/7 Chat & Phone</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Why Choose ZimDeliver -->
+                    <div class="card mt-4 bg-dark">
+                        <div class="card-body text-center">
+                            <h5 class="text-warning mb-3">🌟 Why Choose ZimDeliver?</h5>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div class="feature-item">
+                                        <i class="bi bi-lightning-charge display-6 text-primary"></i>
+                                        <h6 class="mt-2">Fast Delivery</h6>
+                                        <small class="text-muted">Quick motorbike deliveries across BeitBridge</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="feature-item">
+                                        <i class="bi bi-shield-check display-6 text-success"></i>
+                                        <h6 class="mt-2">Secure & Safe</h6>
+                                        <small class="text-muted">Verified drivers and secure payments</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="feature-item">
+                                        <i class="bi bi-cash-coin display-6 text-warning"></i>
+                                        <h6 class="mt-2">Cash Friendly</h6>
+                                        <small class="text-muted">No digital payments required</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Already have account -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted mb-3">Already have an account?</p>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Sign In Here
+                        </a>
+                    </div>
+
+                    <!-- Back to home -->
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('auth.home') }}" class="text-muted">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Homepage
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            <div class="row mt-4 text-center">
+                <div class="col-md-4">
+                    <div class="card bg-transparent border-secondary">
+                        <div class="card-body">
+                            <h3 class="text-primary mb-1">500+</h3>
+                            <small class="text-muted">Happy Customers</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-transparent border-secondary">
+                        <div class="card-body">
+                            <h3 class="text-warning mb-1">50+</h3>
+                            <small class="text-muted">Verified Drivers</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-transparent border-secondary">
+                        <div class="card-body">
+                            <h3 class="text-success mb-1">1000+</h3>
+                            <small class="text-muted">Deliveries Completed</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.bg-gradient {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+}
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.feature-item {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.3s ease;
+}
+
+.feature-item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.btn-primary, .btn-warning {
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover, .btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.table th {
+    border-bottom: 2px solid var(--bs-border-color);
+    background-color: rgba(var(--bs-primary-rgb), 0.1);
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* Animation for cards */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card {
+        margin-bottom: 1.5rem;
+    }
+    
+    .display-4 {
+        font-size: 2.5rem;
+    }
+    
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+
+    // Add hover effects to cards
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+
+    // Animate statistics counter (optional - can be enhanced with real data)
+    function animateCounter(element, target, duration = 2000) {
+        let start = 0;
+        const increment = target / (duration / 16);
+        const timer = setInterval(() => {
+            start += increment;
+            if (start >= target) {
+                element.textContent = target + '+';
+                clearInterval(timer);
+            } else {
+                element.textContent = Math.floor(start) + '+';
+            }
+        }, 16);
+    }
+
+    // Animate stats when they come into view
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const target = parseInt(entry.target.textContent);
+                animateCounter(entry.target, target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    // Observe statistic elements
+    document.querySelectorAll('.card-body h3').forEach(stat => {
+        observer.observe(stat);
+    });
+
+    // Add click tracking for analytics (optional)
+    document.querySelectorAll('a.btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const buttonType = this.textContent.trim();
+            console.log(`Registration button clicked: ${buttonType}`);
+            // Here you can add Google Analytics or other tracking
+        });
+    });
+});
+</script>
+{% endblock %}

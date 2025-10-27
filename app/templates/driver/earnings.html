@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}My Earnings - ZimDeliver{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/driver.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">💰 My Earnings</h1>
+            <p class="text-muted mb-0">Track your earnings and commissions</p>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-outline-primary btn-sm" onclick="refreshEarnings()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Earnings Summary -->
+    <div class="earnings-summary mb-4">
+        <div class="earning-card">
+            <div class="earning-icon text-success">
+                <i class="bi bi-cash-coin"></i>
+            </div>
+            <div class="earning-amount">R{{ "%.2f"|format(total_earnings) }}</div>
+            <div class="earning-label">Total Earnings</div>
+        </div>
+        
+        <div class="earning-card">
+            <div class="earning-icon text-primary">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="earning-amount">R{{ "%.2f"|format(weekly_earnings) }}</div>
+            <div class="earning-label">This Week</div>
+        </div>
+        
+        <div class="earning-card">
+            <div class="earning-icon text-warning">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="earning-amount">R{{ "%.2f"|format(total_commission) }}</div>
+            <div class="earning-label">Total Commission</div>
+        </div>
+        
+        <div class="earning-card">
+            <div class="earning-icon text-info">
+                <i class="bi bi-wallet2"></i>
+            </div>
+            <div class="earning-amount">{{ all_commissions|length }}</div>
+            <div class="earning-label">Total Deliveries</div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Weekly Breakdown -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 This Week's Earnings</h5>
+                </div>
+                <div class="card-body">
+                    {% if weekly_commissions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Date</th>
+                                    <th>Delivery Amount</th>
+                                    <th>Commission (15%)</th>
+                                    <th>Your Earnings</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for commission in weekly_commissions %}
+                                <tr>
+                                    <td>
+                                        <strong>#{{ commission.order_id }}</strong>
+                                    </td>
+                                    <td>{{ commission.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>R{{ "%.2f"|format(commission.delivery_amount) }}</td>
+                                    <td class="text-warning">R{{ "%.2f"|format(commission.commission_amount) }}</td>
+                                    <td class="text-success">R{{ "%.2f"|format(commission.driver_earnings) }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if commission.status.value == 'paid' else 'warning' }}">
+                                            {{ commission.status.value|title }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-active">
+                                    <td colspan="2"><strong>Weekly Totals</strong></td>
+                                    <td><strong>R{{ "%.2f"|format(weekly_earnings + weekly_commission) }}</strong></td>
+                                    <td class="text-warning"><strong>R{{ "%.2f"|format(weekly_commission) }}</strong></td>
+                                    <td class="text-success"><strong>R{{ "%.2f"|format(weekly_earnings) }}</strong></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-cash-coin display-6"></i>
+                        <p class="mt-2 mb-0">No earnings this week yet</p>
+                        <small>Complete deliveries to see your earnings here</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Commission Progress -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🎯 Commission Progress</h5>
+                </div>
+                <div class="card-body">
+                    <div class="commission-progress-driver">
+                        <div class="progress-info">
+                            <span>Weekly Commission</span>
+                            <span>R{{ "%.2f"|format(weekly_commission) }} / R{{ "%.2f"|format(weekly_commission * 2) }}</span>
+                        </div>
+                        <div class="progress-bar-driver">
+                            <div class="progress-fill" style="width: 50%"></div>
+                        </div>
+                        <small class="text-muted">Commission is calculated at 15% of each delivery</small>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h4 class="text-success">R{{ "%.2f"|format(weekly_earnings) }}</h4>
+                                    <small class="text-muted">Your Share This Week</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h4 class="text-warning">R{{ "%.2f"|format(weekly_commission) }}</h4>
+                                    <small class="text-muted">Platform Commission</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Payment History -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">💳 Payment History</h5>
+                </div>
+                <div class="card-body">
+                    <div class="earnings-breakdown">
+                        <div class="breakdown-item">
+                            <span class="breakdown-label">This Week</span>
+                            <span class="breakdown-amount text-success">R{{ "%.2f"|format(weekly_earnings) }}</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="breakdown-label">Last Week</span>
+                            <span class="breakdown-amount">R0.00</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="breakdown-label">This Month</span>
+                            <span class="breakdown-amount">R{{ "%.2f"|format(total_earnings) }}</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="breakdown-label">Total Paid</span>
+                            <span class="breakdown-amount text-success">R{{ "%.2f"|format(total_earnings - total_commission) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Commission Settlement -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">🏦 Commission Settlement</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">Current Week</small>
+                        <h5 class="text-warning">R{{ "%.2f"|format(weekly_commission) }}</h5>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">Settlement Day</small>
+                        <p class="mb-1">Every Friday</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">Payment Method</small>
+                        <p class="mb-1">Cash to Admin</p>
+                    </div>
+                    
+                    <a href="{{ url_for('payment.commission_settlement') }}" class="btn btn-outline-primary w-100">
+                        View Settlement Details
+                    </a>
+                </div>
+            </div>
+
+            <!-- Earnings Tips -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">💡 Earnings Tips</h5>
+                </div>
+                <div class="card-body">
+                    <div class="tips-list">
+                        <div class="tip-item mb-3">
+                            <i class="bi bi-lightning text-warning me-2"></i>
+                            <small>Complete more deliveries to increase earnings</small>
+                        </div>
+                        <div class="tip-item mb-3">
+                            <i class="bi bi-star text-warning me-2"></i>
+                            <small>Higher ratings can lead to more order requests</small>
+                        </div>
+                        <div class="tip-item">
+                            <i class="bi bi-clock text-warning me-2"></i>
+                            <small>Stay online during peak hours for more orders</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Time Earnings -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">📈 All Time Earnings</h5>
+        </div>
+        <div class="card-body">
+            {% if all_commissions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Week</th>
+                            <th>Deliveries</th>
+                            <th>Total Amount</th>
+                            <th>Commission</th>
+                            <th>Your Earnings</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for commission in all_commissions %}
+                        <tr>
+                            <td>
+                                <small>{{ commission.week_start.strftime('%b %d') }} - {{ commission.week_end.strftime('%b %d') }}</small>
+                            </td>
+                            <td>
+                                {% set week_deliveries = all_commissions|selectattr("week_start", "equalto", commission.week_start)|list %}
+                                {{ week_deliveries|length }}
+                            </td>
+                            <td>R{{ "%.2f"|format(commission.delivery_amount) }}</td>
+                            <td class="text-warning">R{{ "%.2f"|format(commission.commission_amount) }}</td>
+                            <td class="text-success">R{{ "%.2f"|format(commission.driver_earnings) }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if commission.status.value == 'paid' else 'warning' }}">
+                                    {{ commission.status.value|title }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-graph-up display-6"></i>
+                <p class="mt-2 mb-0">No earnings history yet</p>
+                <small>Your earnings history will appear here</small>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function refreshEarnings() {
+    // Implement refresh functionality
+    window.ZimDeliver.showToast('Refreshing earnings...', 'info');
+    setTimeout(() => {
+        location.reload();
+    }, 1000);
+}
+
+// Calculate and display some statistics
+document.addEventListener('DOMContentLoaded', function() {
+    const weeklyEarnings = {{ weekly_earnings }};
+    const weeklyCommission = {{ weekly_commission }};
+    const totalDeliveries = {{ weekly_commissions|length }};
+    
+    if (totalDeliveries > 0) {
+        const avgEarningPerDelivery = weeklyEarnings / totalDeliveries;
+        const avgCommissionPerDelivery = weeklyCommission / totalDeliveries;
+        
+        // You could display these statistics in the UI
+        console.log(`Average per delivery: R${avgEarningPerDelivery.toFixed(2)}`);
+        console.log(`Average commission per delivery: R${avgCommissionPerDelivery.toFixed(2)}`);
+    }
+});
+
+// Auto-refresh every 2 minutes for real-time updates
+setInterval(() => {
+    // Check for new earnings (simplified version)
+    const currentEarnings = {{ weekly_earnings }};
+    // In a real app, you'd make an API call to check for updates
+}, 120000);
+</script>
+{% endblock %}

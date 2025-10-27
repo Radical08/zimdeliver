@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Customers - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">👥 Manage Customers</h1>
+            <p class="text-muted">View and manage all customer accounts.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" id="refreshCustomers">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Customer Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="card bg-primary text-white text-center py-3">
+                <h4 class="mb-0">{{ customers|length }}</h4>
+                <small>Total Customers</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card bg-success text-white text-center py-3">
+                <h4 class="mb-0">{{ active_customers }}</h4>
+                <small>Active Today</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card bg-info text-white text-center py-3">
+                <h4 class="mb-0">{{ new_customers }}</h4>
+                <small>New This Week</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card bg-warning text-dark text-center py-3">
+                <h4 class="mb-0">{{ total_orders }}</h4>
+                <small>Total Orders</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customers Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">All Customers</h5>
+            <div class="d-flex gap-2">
+                <input type="text" class="form-control form-control-sm" placeholder="Search customers..." id="searchCustomers" style="width: 250px;">
+                <select class="form-select form-select-sm" style="width: auto;" id="sortCustomers">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="name">Name A-Z</option>
+                    <option value="orders">Most Orders</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if customers %}
+            <div class="table-responsive">
+                <table class="table table-hover" id="customersTable">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Contact</th>
+                            <th>Address</th>
+                            <th>Orders</th>
+                            <th>Total Spent</th>
+                            <th>Status</th>
+                            <th>Registered</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in customers %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ customer.profile_picture if customer.profile_picture else url_for('static', filename='images/default-avatar.png') }}" 
+                                         class="rounded-circle me-3" width="45" height="45" alt="Customer">
+                                    <div>
+                                        <div class="fw-bold">{{ customer.first_name }} {{ customer.last_name }}</div>
+                                        <small class="text-muted">{{ customer.email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>{{ customer.phone }}</div>
+                                <small class="text-muted">{{ customer.email }}</small>
+                            </td>
+                            <td>
+                                <div class="text-truncate" style="max-width: 200px;" title="{{ customer.address }}">
+                                    {{ customer.address }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-center">{{ customer.orders|length }}</div>
+                                <small class="text-muted">orders</small>
+                            </td>
+                            <td>
+                                {% set total_spent = customer.orders|sum(attribute='total_amount') %}
+                                <div class="fw-bold text-success">R{{ "%.2f"|format(total_spent) }}</div>
+                                <small class="text-muted">total spent</small>
+                            </td>
+                            <td>
+                                {% if customer.status.value == 'active' %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ customer.status.value|title }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ customer.created_at.strftime('%Y-%m-%d') }}</small>
+                                <br>
+                                <small class="text-muted">{{ customer.created_at.strftime('%H:%M') }}</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#customerModal{{ customer.id }}">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-warning" onclick="editCustomer({{ customer.id }})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    {% if customer.status.value == 'active' %}
+                                    <button class="btn btn-outline-danger" onclick="suspendCustomer({{ customer.id }})">
+                                        <i class="bi bi-pause"></i>
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-outline-success" onclick="activateCustomer({{ customer.id }})">
+                                        <i class="bi bi-play"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Customer Details Modal -->
+                        <div class="modal fade" id="customerModal{{ customer.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Customer Details - {{ customer.first_name }} {{ customer.last_name }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row">
+                                            <div class="col-md-4 text-center">
+                                                <img src="{{ customer.profile_picture if customer.profile_picture else url_for('static', filename='images/default-avatar.png') }}" 
+                                                     class="rounded-circle mb-3" width="120" height="120" alt="Customer">
+                                                <h5>{{ customer.first_name }} {{ customer.last_name }}</h5>
+                                                <p class="text-muted">Customer since {{ customer.created_at.strftime('%B %Y') }}</p>
+                                            </div>
+                                            <div class="col-md-8">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6>Contact Information</h6>
+                                                        <p>
+                                                            <strong>Email:</strong> {{ customer.email }}<br>
+                                                            <strong>Phone:</strong> {{ customer.phone }}<br>
+                                                            <strong>Status:</strong> 
+                                                            <span class="badge bg-{{ 'success' if customer.status.value == 'active' else 'secondary' }}">
+                                                                {{ customer.status.value|title }}
+                                                            </span>
+                                                        </p>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6>Account Information</h6>
+                                                        <p>
+                                                            <strong>Registered:</strong> {{ customer.created_at.strftime('%Y-%m-%d %H:%M') }}<br>
+                                                            <strong>Last Login:</strong> 
+                                                            {% if customer.last_login %}
+                                                            {{ customer.last_login.strftime('%Y-%m-%d %H:%M') }}
+                                                            {% else %}
+                                                            Never
+                                                            {% endif %}<br>
+                                                            <strong>Total Orders:</strong> {{ customer.orders|length }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row mt-3">
+                                                    <div class="col-12">
+                                                        <h6>Delivery Address</h6>
+                                                        <div class="card bg-dark">
+                                                            <div class="card-body">
+                                                                {{ customer.address }}
+                                                                {% if customer.latitude and customer.longitude %}
+                                                                <div class="mt-2">
+                                                                    <small class="text-muted">
+                                                                        Coordinates: {{ "%.6f"|format(customer.latitude) }}, {{ "%.6f"|format(customer.longitude) }}
+                                                                    </small>
+                                                                </div>
+                                                                {% endif %}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Order History -->
+                                        <div class="row mt-4">
+                                            <div class="col-12">
+                                                <h6>Order History</h6>
+                                                {% if customer.orders %}
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Order ID</th>
+                                                                <th>Date</th>
+                                                                <th>Amount</th>
+                                                                <th>Status</th>
+                                                                <th>Driver</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {% for order in customer.orders|sort(attribute='created_at', reverse=true) %}
+                                                            <tr>
+                                                                <td>#{{ order.id }}</td>
+                                                                <td>{{ order.created_at.strftime('%Y-%m-%d') }}</td>
+                                                                <td>R{{ "%.2f"|format(order.total_amount) }}</td>
+                                                                <td>
+                                                                    <span class="status-badge status-{{ order.status.value }}">
+                                                                        {{ order.status.value|replace('_', ' ')|title }}
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    {% if order.delivery and order.delivery.driver %}
+                                                                    {{ order.delivery.driver.first_name }} {{ order.delivery.driver.last_name }}
+                                                                    {% else %}
+                                                                    <span class="text-muted">Not assigned</span>
+                                                                    {% endif %}
+                                                                </td>
+                                                            </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                {% else %}
+                                                <div class="text-center py-3">
+                                                    <i class="bi bi-cart-x text-muted"></i>
+                                                    <p class="text-muted mt-2">No orders yet</p>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        <button type="button" class="btn btn-primary" onclick="contactCustomer({{ customer.id }})">
+                                            <i class="bi bi-envelope"></i> Contact Customer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-people display-1 text-muted"></i>
+                <h4 class="text-muted mt-3">No Customers Found</h4>
+                <p class="text-muted">There are no customers registered in the system yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Customer Insights -->
+    <div class="row mt-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📈 Customer Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-4">
+                        <i class="bi bi-graph-up text-muted display-4"></i>
+                        <p class="text-muted mt-2">Customer activity charts would be displayed here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🎯 Top Customers</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for customer in customers|sort(attribute='orders|length', reverse=true)|slice(5) %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">{{ customer.first_name }} {{ customer.last_name }}</div>
+                                <small class="text-muted">{{ customer.orders|length }} orders</small>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">
+                                R{{ "%.2f"|format(customer.orders|sum(attribute='total_amount')) }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editCustomer(customerId) {
+    alert('Edit customer feature for ID: ' + customerId);
+}
+
+function suspendCustomer(customerId) {
+    if (confirm('Suspend this customer account?')) {
+        alert('Customer suspended: ' + customerId);
+        // Implement suspension logic
+    }
+}
+
+function activateCustomer(customerId) {
+    if (confirm('Activate this customer account?')) {
+        alert('Customer activated: ' + customerId);
+        // Implement activation logic
+    }
+}
+
+function contactCustomer(customerId) {
+    alert('Contact customer feature for ID: ' + customerId);
+}
+
+$(document).ready(function() {
+    $('#refreshCustomers').click(function() {
+        location.reload();
+    });
+
+    // Search customers
+    $('#searchCustomers').on('input', function() {
+        const searchText = $(this).val().toLowerCase();
+        $('#customersTable tbody tr').each(function() {
+            const rowText = $(this).text().toLowerCase();
+            if (rowText.includes(searchText)) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+
+    // Sort customers
+    $('#sortCustomers').change(function() {
+        const sortBy = $(this).val();
+        alert('Sorting by: ' + sortBy);
+        // Implement sorting logic
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+
+{% block title %}Commission Overview - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">💰 Commission Overview</h1>
+            <p class="text-muted">
+                Weekly commission summary for {{ week_start.strftime('%d %b %Y') }}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" id="refreshCommissions">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+            <button class="btn btn-success" onclick="exportCommissions()">
+                <i class="bi bi-download"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Commission Summary -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">R{{ "%.2f"|format(total_weekly_commission) }}</h4>
+                            <p class="card-text">Total Commission</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-cash-stack display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>This week's total</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">R{{ "%.2f"|format(total_paid_commission) }}</h4>
+                            <p class="card-text">Paid Commission</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-check-circle display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>Already collected</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">R{{ "%.2f"|format(total_pending_commission) }}</h4>
+                            <p class="card-text">Pending Collection</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-clock display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>To be collected</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ drivers_with_commissions|length }}</h4>
+                            <p class="card-text">Active Drivers</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-people display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>With commissions</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Driver Commission Breakdown -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🏍️ Driver Commission Breakdown</h5>
+                    <div class="d-flex gap-2">
+                        <select class="form-select form-select-sm" id="driverFilter">
+                            <option value="">All Drivers</option>
+                            <option value="paid">Paid Only</option>
+                            <option value="pending">Pending Only</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if drivers_with_commissions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="commissionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Driver</th>
+                                    <th>Total Deliveries</th>
+                                    <th>Total Earnings</th>
+                                    <th>Total Commission</th>
+                                    <th>Paid Commission</th>
+                                    <th>Pending Commission</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for driver, total_commission, paid_commission, pending_commission in drivers_with_commissions %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ driver.profile_picture if driver.profile_picture else url_for('static', filename='images/default-avatar.png') }}" 
+                                                 class="rounded-circle me-3" width="45" height="45" alt="Driver">
+                                            <div>
+                                                <div class="fw-bold">{{ driver.first_name }} {{ driver.last_name }}</div>
+                                                <small class="text-muted">{{ driver.phone }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="fw-bold">{{ driver.total_deliveries }}</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">
+                                            R{{ "%.2f"|format(total_commission - paid_commission - pending_commission) }}
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        <strong class="text-primary">R{{ "%.2f"|format(total_commission) }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="text-success">R{{ "%.2f"|format(paid_commission) }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="text-warning">R{{ "%.2f"|format(pending_commission) }}</span>
+                                    </td>
+                                    <td>
+                                        {% if pending_commission == 0 %}
+                                        <span class="badge bg-success">Paid</span>
+                                        {% elif paid_commission == 0 %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% else %}
+                                        <span class="badge bg-info">Partial</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" 
+                                                    onclick="viewDriverCommissions({{ driver.id }})">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-success" 
+                                                    onclick="recordPayment({{ driver.id }})"
+                                                    {% if pending_commission == 0 %}disabled{% endif %}>
+                                                <i class="bi bi-cash-coin"></i>
+                                            </button>
+                                            <button class="btn btn-outline-warning" 
+                                                    onclick="sendReminder({{ driver.id }})"
+                                                    {% if pending_commission == 0 %}disabled{% endif %}>
+                                                <i class="bi bi-bell"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-cash-coin display-4 text-muted"></i>
+                        <p class="text-muted mt-2">No commission data for this week</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Commission Actions -->
+        <div class="col-lg-4">
+            <!-- Weekly Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Weekly Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">Week Period</small>
+                        <div class="fw-bold">{{ week_start.strftime('%d %b %Y') }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Active Drivers</small>
+                        <div class="fw-bold">{{ drivers_with_commissions|length }} drivers</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Total Deliveries</small>
+                        <div class="fw-bold">
+                            {{ drivers_with_commissions|sum(attribute='0.total_deliveries') }} deliveries
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Collection Progress</small>
+                        <div class="progress mt-1" style="height: 8px;">
+                            {% set progress = (total_paid_commission / total_weekly_commission * 100) if total_weekly_commission > 0 else 0 %}
+                            <div class="progress-bar bg-success" style="width: {{ progress }}%"></div>
+                        </div>
+                        <small class="text-muted">{{ "%.1f"|format(progress) }}% collected</small>
+                    </div>
+                    <div class="mt-4">
+                        <small class="text-muted">Average Commission per Driver</small>
+                        <div class="fw-bold text-primary">
+                            R{{ "%.2f"|format(total_weekly_commission / drivers_with_commissions|length) if drivers_with_commissions|length > 0 else 0 }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Payment -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">💳 Record Payment</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Select Driver</label>
+                        <select class="form-select" id="paymentDriver">
+                            <option value="">Choose driver...</option>
+                            {% for driver, total_commission, paid_commission, pending_commission in drivers_with_commissions %}
+                            {% if pending_commission > 0 %}
+                            <option value="{{ driver.id }}" data-pending="{{ pending_commission }}">
+                                {{ driver.first_name }} {{ driver.last_name }} - R{{ "%.2f"|format(pending_commission) }} pending
+                            </option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount (R)</label>
+                        <input type="number" class="form-control" id="paymentAmount" placeholder="0.00" step="0.01">
+                        <small class="text-muted" id="pendingAmount"></small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <select class="form-select" id="paymentMethod">
+                            <option value="cash">Cash</option>
+                            <option value="bank">Bank Transfer</option>
+                            <option value="mobile">Mobile Money</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notes (Optional)</label>
+                        <textarea class="form-control" id="paymentNotes" rows="2" placeholder="Payment notes..."></textarea>
+                    </div>
+                    <button class="btn btn-success w-100" onclick="processPayment()">
+                        <i class="bi bi-cash-coin me-2"></i> Record Payment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">🚀 Bulk Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-warning text-start" onclick="sendBulkReminders()">
+                            <i class="bi bi-bell me-2"></i> Send Reminders to All
+                        </button>
+                        <button class="btn btn-outline-info text-start" onclick="generateStatements()">
+                            <i class="bi bi-file-earmark-text me-2"></i> Generate Statements
+                        </button>
+                        <button class="btn btn-outline-primary text-start" onclick="viewCommissionHistory()">
+                            <i class="bi bi-clock-history me-2"></i> View History
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">💳 Confirm Payment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="paymentDetails"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirmPayment">Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedDriverId = null;
+
+function viewDriverCommissions(driverId) {
+    alert('View detailed commissions for driver: ' + driverId);
+}
+
+function recordPayment(driverId) {
+    selectedDriverId = driverId;
+    const driverOption = $(`#paymentDriver option[value="${driverId}"]`);
+    const pendingAmount = driverOption.data('pending');
+    
+    $('#paymentDriver').val(driverId);
+    $('#paymentAmount').val(pendingAmount);
+    $('#pendingAmount').text(`Pending: R${pendingAmount}`);
+}
+
+function sendReminder(driverId) {
+    if (confirm('Send payment reminder to this driver?')) {
+        alert('Reminder sent to driver: ' + driverId);
+        // Implement reminder logic
+    }
+}
+
+function processPayment() {
+    const driverId = $('#paymentDriver').val();
+    const amount = parseFloat($('#paymentAmount').val());
+    const method = $('#paymentMethod').val();
+    const notes = $('#paymentNotes').val();
+    
+    if (!driverId || !amount || amount <= 0) {
+        alert('Please select a driver and enter a valid amount');
+        return;
+    }
+    
+    const driverName = $('#paymentDriver option:selected').text().split(' - ')[0];
+    const pendingAmount = $('#paymentDriver option:selected').data('pending');
+    
+    if (amount > pendingAmount) {
+        alert('Payment amount cannot exceed pending commission');
+        return;
+    }
+    
+    // Show confirmation modal
+    $('#paymentDetails').html(`
+        <div class="alert alert-info">
+            <strong>Payment Details</strong>
+        </div>
+        <p><strong>Driver:</strong> ${driverName}</p>
+        <p><strong>Amount:</strong> R${amount.toFixed(2)}</p>
+        <p><strong>Method:</strong> ${method}</p>
+        <p><strong>Notes:</strong> ${notes || 'None'}</p>
+        <p class="text-warning">Pending after payment: R${(pendingAmount - amount).toFixed(2)}</p>
+    `);
+    
+    $('#confirmPayment').off('click').on('click', function() {
+        // Implement payment processing
+        $.post('/payment/commission/mark-paid', {
+            driver_id: driverId,
+            week_start: '{{ week_start.strftime("%Y-%m-%d") }}',
+            amount_paid: amount
+        }, function(response) {
+            if (response.success) {
+                alert('Payment recorded successfully!');
+                $('#paymentModal').modal('hide');
+                location.reload();
+            } else {
+                alert('Error: ' + response.error);
+            }
+        }).fail(function() {
+            alert('Error processing payment');
+        });
+    });
+    
+    $('#paymentModal').modal('show');
+}
+
+function sendBulkReminders() {
+    if (confirm('Send payment reminders to all drivers with pending commissions?')) {
+        alert('Bulk reminders sent!');
+        // Implement bulk reminder logic
+    }
+}
+
+function generateStatements() {
+    alert('Generating commission statements...');
+    // Implement statement generation
+}
+
+function viewCommissionHistory() {
+    alert('Showing commission history...');
+    // Implement history view
+}
+
+function exportCommissions() {
+    alert('Exporting commission data...');
+    // Implement export functionality
+}
+
+$(document).ready(function() {
+    $('#refreshCommissions').click(function() {
+        location.reload();
+    });
+
+    // Update pending amount when driver is selected
+    $('#paymentDriver').change(function() {
+        const selectedOption = $(this).find('option:selected');
+        const pendingAmount = selectedOption.data('pending');
+        if (pendingAmount) {
+            $('#pendingAmount').text(`Pending: R${pendingAmount}`);
+            $('#paymentAmount').val(pendingAmount);
+        } else {
+            $('#pendingAmount').text('');
+            $('#paymentAmount').val('');
+        }
+    });
+
+    // Filter drivers
+    $('#driverFilter').change(function() {
+        const filter = $(this).val();
+        $('#commissionsTable tbody tr').show();
+        
+        if (filter === 'paid') {
+            $('#commissionsTable tbody tr').each(function() {
+                const status = $(this).find('.badge').text().toLowerCase();
+                if (status !== 'paid') {
+                    $(this).hide();
+                }
+            });
+        } else if (filter === 'pending') {
+            $('#commissionsTable tbody tr').each(function() {
+                const status = $(this).find('.badge').text().toLowerCase();
+                if (status !== 'pending') {
+                    $(this).hide();
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

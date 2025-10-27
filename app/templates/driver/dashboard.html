@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+
+{% block title %}Driver Dashboard - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">🏍️ Driver Dashboard</h1>
+            <p class="text-muted">Welcome back, {{ current_user.first_name }}! Ready for deliveries?</p>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="POST" action="{{ url_for('driver.toggle_availability') }}" class="d-inline">
+                <button type="submit" class="btn {% if driver.is_available %}btn-success{% else %}btn-secondary{% endif %}">
+                    <i class="bi bi-{% if driver.is_available %}check-circle{% else %}pause-circle{% endif %} me-2"></i>
+                    {% if driver.is_available %}Available{% else %}Unavailable{% endif %}
+                </button>
+            </form>
+            <button class="btn btn-outline-primary" id="refreshDashboard">
+                <i class="bi bi-arrow-clockwise"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">R{{ "%.2f"|format(today_earnings) }}</h4>
+                            <p class="card-text">Today's Earnings</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-cash-coin display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>From today's deliveries</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">R{{ "%.2f"|format(weekly_earnings) }}</h4>
+                            <p class="card-text">Weekly Earnings</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-graph-up display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>This week's total</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">R{{ "%.2f"|format(weekly_commission) }}</h4>
+                            <p class="card-text">Weekly Commission</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-percent display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>15% platform commission</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ driver.total_deliveries }}</h4>
+                            <p class="card-text">Total Deliveries</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-clipboard-check display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                    <small>Completed deliveries</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Active Delivery -->
+        <div class="col-lg-8">
+            {% if active_delivery %}
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">🚀 Active Delivery</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Order Details</h6>
+                            <p>
+                                <strong>Order #{{ active_delivery.order.id }}</strong><br>
+                                <strong>Customer:</strong> {{ active_delivery.order.customer.first_name }} {{ active_delivery.order.customer.last_name }}<br>
+                                <strong>Phone:</strong> {{ active_delivery.order.customer.phone }}<br>
+                                <strong>Amount:</strong> R{{ "%.2f"|format(active_delivery.order.total_amount) }}
+                            </p>
+                            
+                            <h6 class="mt-4">Collection</h6>
+                            <p>{{ active_delivery.order.collection_address }}</p>
+                            
+                            <h6 class="mt-4">Delivery</h6>
+                            <p>{{ active_delivery.order.delivery_address }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Delivery Progress</h6>
+                            <div class="delivery-progress mb-4">
+                                <div class="progress-steps">
+                                    <div class="step {% if active_delivery.order.status.value in ['accepted', 'collected', 'in_transit', 'delivered', 'completed'] %}completed{% endif %}">
+                                        <div class="step-icon">1</div>
+                                        <div class="step-label">Accepted</div>
+                                    </div>
+                                    <div class="step {% if active_delivery.order.status.value in ['collected', 'in_transit', 'delivered', 'completed'] %}completed{% endif %}">
+                                        <div class="step-icon">2</div>
+                                        <div class="step-label">Collected</div>
+                                    </div>
+                                    <div class="step {% if active_delivery.order.status.value in ['in_transit', 'delivered', 'completed'] %}completed{% endif %}">
+                                        <div class="step-icon">3</div>
+                                        <div class="step-label">In Transit</div>
+                                    </div>
+                                    <div class="step {% if active_delivery.order.status.value in ['delivered', 'completed'] %}completed{% endif %}">
+                                        <div class="step-icon">4</div>
+                                        <div class="step-label">Delivered</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                {% if active_delivery.order.status.value == 'accepted' %}
+                                <form method="POST" action="{{ url_for('driver.update_delivery_status', order_id=active_delivery.order.id) }}">
+                                    <input type="hidden" name="status" value="collected">
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="bi bi-check-circle me-2"></i> Mark as Collected
+                                    </button>
+                                </form>
+                                {% elif active_delivery.order.status.value == 'collected' %}
+                                <form method="POST" action="{{ url_for('driver.update_delivery_status', order_id=active_delivery.order.id) }}">
+                                    <input type="hidden" name="status" value="in_transit">
+                                    <button type="submit" class="btn btn-warning w-100">
+                                        <i class="bi bi-truck me-2"></i> Start Delivery
+                                    </button>
+                                </form>
+                                {% elif active_delivery.order.status.value == 'in_transit' %}
+                                <form method="POST" action="{{ url_for('driver.update_delivery_status', order_id=active_delivery.order.id) }}">
+                                    <input type="hidden" name="status" value="delivered">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-house-check me-2"></i> Mark as Delivered
+                                    </button>
+                                </form>
+                                {% endif %}
+                                
+                                <a href="{{ url_for('driver.active_delivery', order_id=active_delivery.order.id) }}" 
+                                   class="btn btn-outline-primary w-100">
+                                    <i class="bi bi-geo-alt me-2"></i> View Full Details
+                                </a>
+                                
+                                <a href="{{ url_for('customer.chat', order_id=active_delivery.order.id) }}" 
+                                   class="btn btn-outline-info w-100">
+                                    <i class="bi bi-chat-dots me-2"></i> Chat with Customer
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-bicycle display-1 text-muted"></i>
+                    <h4 class="text-muted mt-3">No Active Delivery</h4>
+                    <p class="text-muted">You don't have any active deliveries at the moment.</p>
+                    <a href="{{ url_for('driver.orders') }}" class="btn btn-primary">
+                        <i class="bi bi-search me-2"></i> Find Available Orders
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Available Orders -->
+            <div class="card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📦 Available Orders</h5>
+                    <a href="{{ url_for('driver.orders') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if available_orders %}
+                    <div class="row g-3">
+                        {% for order in available_orders[:3] %}
+                        <div class="col-md-6">
+                            <div class="card order-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title mb-0">Order #{{ order.id }}</h6>
+                                        <span class="badge bg-primary">R{{ "%.2f"|format(order.total_amount) }}</span>
+                                    </div>
+                                    <p class="card-text small text-muted mb-2">
+                                        {{ order.description|truncate(80) }}
+                                    </p>
+                                    <div class="order-details">
+                                        <small class="text-muted">
+                                            <i class="bi bi-geo-alt"></i> 
+                                            {{ order.distance_km|default(0)|round(1) }} km
+                                        </small>
+                                        <small class="text-muted ms-2">
+                                            <i class="bi bi-clock"></i> 
+                                            {{ order.created_at|time_ago }}
+                                        </small>
+                                    </div>
+                                    <form method="POST" action="{{ url_for('driver.accept_order', order_id=order.id) }}" class="mt-3">
+                                        <button type="submit" class="btn btn-success btn-sm w-100">
+                                            <i class="bi bi-check-lg me-1"></i> Accept Order
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-clipboard-x text-muted"></i>
+                        <p class="text-muted mt-2 mb-0">No available orders at the moment</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Stats -->
+        <div class="col-lg-4">
+            <!-- Driver Profile -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <img src="{{ driver.profile_picture if driver.profile_picture else url_for('static', filename='images/default-avatar.png') }}" 
+                         class="rounded-circle mb-3" width="80" height="80" alt="Driver">
+                    <h5>{{ driver.first_name }} {{ driver.last_name }}</h5>
+                    <p class="text-muted mb-2">{{ driver.bike_model }}</p>
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <i class="bi bi-star-fill text-warning me-1"></i>
+                        <span class="fw-bold">{{ "%.1f"|format(driver.rating) }}</span>
+                        <span class="text-muted ms-1">({{ driver.total_deliveries }} deliveries)</span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('driver.profile') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-person me-1"></i> Update Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Tracking -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">📍 Location Tracking</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="locationTracking" checked>
+                            <label class="form-check-label" for="locationTracking">
+                                Share Location
+                            </label>
+                        </div>
+                        <small class="text-muted">Allow customers to track your location</small>
+                    </div>
+                    <button class="btn btn-outline-success btn-sm w-100" onclick="updateLocation()">
+                        <i class="bi bi-geo-alt me-1"></i> Update Location Now
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">📊 This Week</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <div class="h5 mb-1 text-primary">{{ (weekly_earnings / (weekly_earnings + weekly_commission))|round|int if (weekly_earnings + weekly_commission) > 0 else 0 }}</div>
+                                <small class="text-muted">Deliveries</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div>
+                                <div class="h5 mb-1 text-success">{{ "%.1f"|format(driver.rating) }}</div>
+                                <small class="text-muted">Rating</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support -->
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    <i class="bi bi-headset display-6 text-primary mb-3"></i>
+                    <h6>Need Help?</h6>
+                    <p class="text-muted small mb-3">Contact support for assistance</p>
+                    <div class="d-grid gap-2">
+                        <a href="tel:+263771234567" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-telephone me-1"></i> Call Support
+                        </a>
+                        <a href="https://wa.me/263771234567" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-whatsapp me-1"></i> WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            
+            $.ajax({
+                url: "{{ url_for('driver.update_location') }}",
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    lat: lat,
+                    lng: lng
+                }),
+                success: function(response) {
+                    alert('Location updated successfully!');
+                },
+                error: function() {
+                    alert('Error updating location');
+                }
+            });
+        });
+    } else {
+        alert('Geolocation is not supported by this browser.');
+    }
+}
+
+$(document).ready(function() {
+    // Auto-refresh dashboard every 30 seconds
+    setInterval(() => {
+        $.get('/api/driver/stats', function(data) {
+            if (data.success) {
+                // Update stats here if needed
+                console.log('Stats updated:', data.stats);
+            }
+        });
+    }, 30000);
+
+    // Location tracking toggle
+    $('#locationTracking').change(function() {
+        if (this.checked) {
+            updateLocation();
+        }
+    });
+});
+</script>
+
+<style>
+.progress-steps {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.progress-steps::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--bs-border-color);
+    z-index: 1;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+
+.step.completed .step-icon {
+    background-color: var(--bs-success);
+    color: white;
+}
+
+.step-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--bs-border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.step-label {
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.order-card {
+    transition: transform 0.2s ease;
+}
+
+.order-card:hover {
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

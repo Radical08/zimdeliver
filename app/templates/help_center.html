@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Help Center - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold text-primary">❓ Help Center</h1>
+                <p class="lead text-muted">Find answers to common questions and get support</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Quick Help Cards -->
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-question-circle display-4 text-primary mb-3"></i>
+                            <h5>FAQs</h5>
+                            <p class="text-muted">Find answers to frequently asked questions</p>
+                            <a href="{{ url_for('static_pages.faq') }}" class="btn btn-outline-primary">View FAQs</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-telephone display-4 text-success mb-3"></i>
+                            <h5>Contact Support</h5>
+                            <p class="text-muted">Get in touch with our support team</p>
+                            <a href="{{ url_for('static_pages.contact') }}" class="btn btn-outline-success">Contact Us</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-file-text display-4 text-warning mb-3"></i>
+                            <h5>Driver Guides</h5>
+                            <p class="text-muted">Learn about driver requirements and process</p>
+                            <a href="{{ url_for('static_pages.driver_requirements') }}" class="btn btn-outline-warning">View Requirements</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="card mt-5">
+                <div class="card-header">
+                    <h4 class="mb-0">Quick Links</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <h6>For Customers</h6>
+                            <ul class="list-unstyled">
+                                <li><a href="{{ url_for('static_pages.pricing') }}" class="text-decoration-none">💵 Pricing Information</a></li>
+                                <li><a href="{{ url_for('static_pages.faq') }}#tracking" class="text-decoration-none">📍 How to Track Deliveries</a></li>
+                                <li><a href="{{ url_for('static_pages.safety') }}" class="text-decoration-none">🔒 Safety Guidelines</a></li>
+                                <li><a href="{{ url_for('auth.register_customer') }}" class="text-decoration-none">📦 Create an Account</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>For Drivers</h6>
+                            <ul class="list-unstyled">
+                                <li><a href="{{ url_for('static_pages.driver_requirements') }}" class="text-decoration-none">📋 Driver Requirements</a></li>
+                                <li><a href="{{ url_for('static_pages.pricing') }}" class="text-decoration-none">💰 Earnings Calculator</a></li>
+                                <li><a href="{{ url_for('static_pages.community_guidelines') }}" class="text-decoration-none">👥 Community Guidelines</a></li>
+                                <li><a href="{{ url_for('auth.register_driver') }}" class="text-decoration-none">🏍️ Apply to Drive</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Contact -->
+            <div class="alert alert-warning mt-4">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+                    <div>
+                        <h5 class="alert-heading mb-1">Emergency Support</h5>
+                        <p class="mb-0">For urgent issues requiring immediate assistance, call us directly at <strong>+263 77 123 4567</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

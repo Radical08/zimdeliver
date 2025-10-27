@@ -1,0 +1,419 @@
+{% extends "base.html" %}
+
+{% block title %}Register as Driver - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow border-0">
+                <div class="card-header bg-warning text-dark text-center py-4">
+                    <h3 class="mb-0">🏍️ Register as Driver</h3>
+                    <p class="mb-0 mt-2">Join our driver network and start earning in BeitBridge</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <h5 class="mb-4">👤 Personal Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">First Name</label>
+                                    {{ form.first_name(class="form-control", placeholder="Enter your first name") }}
+                                    {% if form.first_name.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.first_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Last Name</label>
+                                    {{ form.last_name(class="form-control", placeholder="Enter your last name") }}
+                                    {% if form.last_name.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.last_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">📧 Email Address</label>
+                                    {{ form.email(class="form-control", placeholder="Enter your email") }}
+                                    {% if form.email.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.email.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">📞 Phone Number</label>
+                                    {{ form.phone(class="form-control", placeholder="e.g., 0771234567") }}
+                                    {% if form.phone.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.phone.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">🆔 ID Number</label>
+                                    {{ form.id_number(class="form-control", placeholder="e.g., 63-123456-A-12") }}
+                                    <small class="text-muted">Zimbabwe ID format: XX-XXXXXX-X-XX</small>
+                                    {% if form.id_number.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.id_number.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">📄 Driver's License</label>
+                                    {{ form.license_number(class="form-control", placeholder="Enter license number") }}
+                                    {% if form.license_number.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.license_number.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-4">🏍️ Vehicle Information</h5>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Bike Model</label>
+                                    {{ form.bike_model(class="form-control", placeholder="e.g., Honda CG125") }}
+                                    {% if form.bike_model.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.bike_model.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Bike Registration</label>
+                                    {{ form.bike_registration(class="form-control", placeholder="e.g., ABC1234") }}
+                                    {% if form.bike_registration.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.bike_registration.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Bike Color</label>
+                                    {{ form.bike_color(class="form-control", placeholder="e.g., Red") }}
+                                    {% if form.bike_color.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.bike_color.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">📸 Bike Picture</label>
+                                    {{ form.bike_picture(class="form-control") }}
+                                    <small class="text-muted">Clear photo showing the entire bike</small>
+                                    {% if form.bike_picture.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.bike_picture.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-4">🔐 Account Security</h5>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">🔒 Password</label>
+                                    {{ form.password(class="form-control", placeholder="Create a strong password") }}
+                                    {% if form.password.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.password.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">✅ Confirm Password</label>
+                                    {{ form.confirm_password(class="form-control", placeholder="Confirm your password") }}
+                                    {% if form.confirm_password.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.confirm_password.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">📸 Profile Picture (Optional)</label>
+                            {{ form.profile_picture(class="form-control") }}
+                            <small class="text-muted">A clear photo of yourself</small>
+                            {% if form.profile_picture.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.profile_picture.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">ℹ️ Important Information</h6>
+                            <ul class="mb-0">
+                                <li>Your account will be reviewed by our admin team</li>
+                                <li>You'll receive notification once approved</li>
+                                <li>Commission rate: 15% of each delivery</li>
+                                <li>Weekly commission payments</li>
+                                <li>Be available in BeitBridge area</li>
+                            </ul>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" class="text-primary">Driver Agreement</a> and <a href="#" class="text-primary">Privacy Policy</a>
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-warning btn-lg") }}
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted">Already have an account?</p>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+                                🔐 Login Here
+                            </a>
+                            <a href="{{ url_for('auth.register_customer') }}" class="btn btn-outline-success">
+                                📦 Register as Customer
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Phone number formatting
+    const phoneInput = document.querySelector('input[name="phone"]');
+    phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        
+        if (value.startsWith('0')) {
+            value = value.substring(1);
+        }
+        
+        if (value.length > 0) {
+            if (value.length <= 2) {
+                value = value;
+            } else if (value.length <= 5) {
+                value = value.substring(0, 2) + ' ' + value.substring(2);
+            } else if (value.length <= 8) {
+                value = value.substring(0, 2) + ' ' + value.substring(2, 5) + ' ' + value.substring(5);
+            } else {
+                value = value.substring(0, 2) + ' ' + value.substring(2, 5) + ' ' + value.substring(5, 8) + ' ' + value.substring(8, 10);
+            }
+        }
+        
+        e.target.value = value;
+    });
+
+    // ID number formatting
+    const idInput = document.querySelector('input[name="id_number"]');
+    idInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase();
+        
+        if (value.length >= 3 && value.charAt(2) !== '-') {
+            value = value.substring(0, 2) + '-' + value.substring(2);
+        }
+        if (value.length >= 10 && value.charAt(9) !== '-') {
+            value = value.substring(0, 9) + '-' + value.substring(9);
+        }
+        if (value.length >= 12 && value.charAt(11) !== '-') {
+            value = value.substring(0, 11) + '-' + value.substring(11);
+        }
+        
+        e.target.value = value.substring(0, 15); // Limit to ID format length
+    });
+
+    // File upload preview
+    const bikePictureInput = document.querySelector('input[name="bike_picture"]');
+    const profilePictureInput = document.querySelector('input[name="profile_picture"]');
+    
+    function createPreview(input, previewId) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                let preview = document.getElementById(previewId);
+                if (!preview) {
+                    preview = document.createElement('div');
+                    preview.id = previewId;
+                    preview.className = 'mt-2';
+                    input.parentNode.appendChild(preview);
+                }
+                preview.innerHTML = `
+                    <img src="${e.target.result}" class="img-thumbnail" style="max-height: 150px;" alt="Preview">
+                    <small class="d-block text-muted mt-1">${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)</small>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+    
+    bikePictureInput.addEventListener('change', function() {
+        createPreview(this, 'bikePreview');
+    });
+    
+    profilePictureInput.addEventListener('change', function() {
+        createPreview(this, 'profilePreview');
+    });
+
+    // Password strength and match checking
+    const passwordInput = document.querySelector('input[name="password"]');
+    const confirmInput = document.querySelector('input[name="confirm_password"]');
+    
+    function checkPasswordStrength(password) {
+        let strength = 0;
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/)) strength++;
+        if (password.match(/[A-Z]/)) strength++;
+        if (password.match(/[0-9]/)) strength++;
+        if (password.match(/[^a-zA-Z0-9]/)) strength++;
+        
+        return strength;
+    }
+    
+    function updatePasswordStrength() {
+        const password = passwordInput.value;
+        const strength = checkPasswordStrength(password);
+        const strengthText = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong', 'Very Strong'][strength];
+        const strengthColor = ['danger', 'danger', 'warning', 'info', 'success', 'success'][strength];
+        
+        let indicator = document.getElementById('passwordStrength');
+        if (!indicator) {
+            indicator = document.createElement('div');
+            indicator.id = 'passwordStrength';
+            indicator.className = 'mt-2';
+            passwordInput.parentNode.appendChild(indicator);
+        }
+        
+        indicator.innerHTML = `
+            <small>Password Strength: <span class="text-${strengthColor}">${strengthText}</span></small>
+            <div class="progress mt-1" style="height: 4px;">
+                <div class="progress-bar bg-${strengthColor}" style="width: ${(strength / 5) * 100}%"></div>
+            </div>
+        `;
+    }
+    
+    function checkPasswordMatch() {
+        const password = passwordInput.value;
+        const confirm = confirmInput.value;
+        
+        let matchIndicator = document.getElementById('passwordMatch');
+        if (!matchIndicator) {
+            matchIndicator = document.createElement('div');
+            matchIndicator.id = 'passwordMatch';
+            matchIndicator.className = 'mt-2';
+            confirmInput.parentNode.appendChild(matchIndicator);
+        }
+        
+        if (confirm === '') {
+            matchIndicator.innerHTML = '';
+        } else if (password === confirm) {
+            matchIndicator.innerHTML = '<small class="text-success">✅ Passwords match</small>';
+        } else {
+            matchIndicator.innerHTML = '<small class="text-danger">❌ Passwords do not match</small>';
+        }
+    }
+    
+    passwordInput.addEventListener('input', updatePasswordStrength);
+    passwordInput.addEventListener('input', checkPasswordMatch);
+    confirmInput.addEventListener('input', checkPasswordMatch);
+});
+</script>
+
+<style>
+.form-label {
+    font-weight: 500;
+}
+
+.alert-info {
+    border-left: 4px solid #0dcaf0;
+}
+
+.card-header {
+    border-bottom: none;
+}
+
+.btn-warning {
+    font-weight: 600;
+}
+
+.btn-warning:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(255, 193, 7, 0.3);
+}
+</style>
+{% endblock %}

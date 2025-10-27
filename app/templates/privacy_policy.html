@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy - ZimDeliver{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold text-primary">🔒 Privacy Policy</h1>
+                <p class="lead text-muted">Last updated: {{ "now"|datetimeformat("%B %d, %Y") }}</p>
+                <p class="text-muted">Your privacy is important to us at ZimDeliver.</p>
+            </div>
+
+            <!-- Introduction -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h4 mb-3">📋 Introduction</h2>
+                    <p>
+                        ZimDeliver ("we," "our," or "us") operates the ZimDeliver delivery platform 
+                        serving BeitBridge, Zimbabwe. This Privacy Policy explains how we collect, 
+                        use, disclose, and safeguard your information when you use our platform.
+                    </p>
+                    <p>
+                        By using ZimDeliver, you consent to the data practices described in this policy. 
+                        If you do not agree with the terms, please do not access or use our services.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Information We Collect -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h4 mb-3">📊 Information We Collect</h2>
+                    
+                    <h5 class="mt-4">👤 Personal Information</h5>
+                    <ul>
+                        <li><strong>For Customers:</strong> Name, email, phone number, delivery address, profile picture</li>
+                        <li><strong>For Drivers:</strong> Name, email, phone number, ID number, driver's license, bike details, profile picture, location data</li>
+                        <li><strong>For All Users:</strong> Account credentials, transaction history, communication records</li>
+                    </ul>
+
+                    <h5 class="mt-4">📍 Location Information</h5>
+                    <p>
+                        We collect precise location data from drivers for real-time delivery tracking 
+                        and from customers for accurate delivery services. You can control location 
+                        sharing through your device settings.
+                    </p>
+
+                    <h5 class="mt-4">💬 Communication Data</h5>
+                    <p>
+                        We store chat messages, voice recordings, and images shared between customers 
+                        and drivers for delivery coordination and dispute resolution.
+                    </p>
+
+                    <h5 class="mt-4">📈 Usage Data</h5>
+                    <p>
+                        We collect information about how you interact with our platform, including 
+                        IP address, browser type, device information, and usage patterns.
+                    </p>
+                </div>
+            </div>
+
+            <!-- How We Use Your Information -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h4 mb-3">🎯 How We Use Your Information</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex mb-3">
+                                <i class="bi bi-truck text-primary me-3 fs-4"></i>
+                                <div>
+                                    <h6>Delivery Services</h6>
+                                    <small class="text-muted">Matching customers with drivers and facilitating deliveries</small>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex mb-3">
+                                <i class="bi bi-shield-check text-success me-3 fs-4"></i>
+                                <div>
+                                    <h6>Safety & Security</h6>
+                                    <small class="text-muted">Verifying identities and ensuring platform safety</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="d-flex mb-3">
+                                <i class="bi bi-chat-dots text-info me-3 fs-4"></i>
+                                <div>
+                                    <h6>Communication</h6>
+                                    <small class="text-muted">Enabling real-time chat between users</small>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex mb-3">
+                                <i class="bi bi-graph-up text-warning me-3 fs-4"></i>
+                                <div>
+                                    <h6>Service Improvement</h6>
+                                    <small class="text-muted">Analyzing usage to enhance user experience</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Sharing -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h4 mb-3">🤝 Data Sharing</h2>
+                    
+                    <p>We only share your information in the following circumstances:</p>
+                    
+                    <h5 class="mt-4">Between Users</h5>
+                    <ul>
+                        <li>Customer contact information with assigned drivers for delivery coordination</li>
+                        <li>Driver contact and location information with customers for order tracking</li>
+                    </ul>
+
+                    <h5 class="mt-4">Service Providers</h5>
+                    <ul>
+                        <li>Payment processors (for future payment integration)</li>
+                        <li>Cloud storage providers for data hosting</li>
+                        <li>Communication services for SMS and email notifications</li>
+                    </ul>
+
+                    <h5 class="mt-4">Legal Requirements</h5>
+                    <p>
+                        We may disclose information when required by law, to protect our rights, 
+                        or to ensure the safety of our users and the public.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Data Security -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h4 mb-3">🔐 Data Security</h2>
+                    
+                    <p>We implement appropriate security measures to protect your personal information:</p>
+                    
+                    <ul>
+                        <li>Encryption of sensitive data in transit and at rest</li>
+                        <li>Secure authentication and access controls</li>
+                        <li>Regular security assessments and updates</li>
+                        <li>Limited employee access to personal data</li>
+                    </ul>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Note:</strong> While we strive to protect your information, no method of 
+                        transmission over the Internet is 100% secure. We cannot guarantee absolute security.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Your Rights -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h4 mb-3">📝 Your Rights</h2>
+                    
+                    <p>You have the following rights regarding your personal information:</p>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex mb-3">
+                                <i class="bi bi-eye text-primary me-3"></i>
+                                <div>
+                                    <h6>Right to Access</h6>
+                                    <small class="text-muted">Request copies of your personal data</small>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex mb-3">
+                                <i class="bi bi-pencil text-success me-3"></i>
+                                <div>
+                                    <h6>Right to Correction</h6>
+                                    <small class="text-muted">Update or correct inaccurate information</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="d-flex mb-3">
+                                <i class="bi bi-trash text-danger me-3"></i>
+                                <div>
+                                    <h6>Right to Deletion</h6>
+                                    <small class="text-muted">Request deletion of your personal data</small>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex mb-3">
+                                <i class="bi bi-download text-info me-3"></i>
+                                <div>
+                                    <h6>Data Portability</h6>
+                                    <small class="text-muted">Receive your data in a readable format</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="mt-3">
+                        To exercise these rights, contact us at 
+                        <a href="mailto:privacy@zimdeliver.com">privacy@zimdeliver.com</a>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Data Retention -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h4 mb-3">⏰ Data Retention</h2>
+                    
+                    <p>We retain your personal information only as long as necessary for:</p>
+                    
+                    <ul>
+                        <li><strong>Active Accounts:</strong> While your account is active</li>
+                        <li><strong>Transaction Records:</strong> 5 years for financial and legal compliance</li>
+                        <li><strong>Chat Messages:</strong> 90 days after order completion</li>
+                        <li><strong>Location Data:</strong> 30 days for delivery tracking purposes</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Children's Privacy -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h4 mb-3">👶 Children's Privacy</h2>
+                    
+                    <p>
+                        ZimDeliver is not intended for users under the age of 18. We do not knowingly 
+                        collect personal information from children. If you believe a child has provided 
+                        us with personal information, please contact us immediately.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Changes to This Policy -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h4 mb-3">🔄 Changes to This Policy</h2>
+                    
+                    <p>
+                        We may update this Privacy Policy periodically. We will notify you of any 
+                        material changes by:
+                    </p>
+                    
+                    <ul>
+                        <li>Posting the new policy on this page</li>
+                        <li>Sending email notifications to registered users</li>
+                        <li>Displaying prominent notices within the application</li>
+                    </ul>
+                    
+                    <p>
+                        Continued use of our services after changes constitutes acceptance of the 
+                        updated policy.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <h2 class="h4 mb-3">📞 Contact Us</h2>
+                    
+                    <p>If you have any questions about this Privacy Policy, please contact us:</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <i class="bi bi-envelope display-6 text-primary mb-3"></i>
+                            <h6>Email</h6>
+                            <p class="text-muted">privacy@zimdeliver.com</p>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <i class="bi bi-telephone display-6 text-success mb-3"></i>
+                            <h6>Phone</h6>
+                            <p class="text-muted">+263 77 123 4567</p>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <i class="bi bi-geo-alt display-6 text-warning mb-3"></i>
+                            <h6>Address</h6>
+                            <p class="text-muted">BeitBridge, Zimbabwe</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Last Updated -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    This Privacy Policy was last updated on {{ "now"|datetimeformat("%B %d, %Y") }}
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

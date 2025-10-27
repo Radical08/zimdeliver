@@ -1,0 +1,35 @@
+{% macro status_badge(status) %}
+    {% if status == 'pending' %}
+        <span class="badge bg-warning">
+            <i class="bi bi-clock me-1"></i> Pending
+        </span>
+    {% elif status == 'accepted' %}
+        <span class="badge bg-info">
+            <i class="bi bi-check-circle me-1"></i> Accepted
+        </span>
+    {% elif status == 'collected' %}
+        <span class="badge bg-primary">
+            <i class="bi bi-box-seam me-1"></i> Collected
+        </span>
+    {% elif status == 'in_transit' %}
+        <span class="badge bg-warning text-dark">
+            <i class="bi bi-truck me-1"></i> In Transit
+        </span>
+    {% elif status == 'delivered' %}
+        <span class="badge bg-success">
+            <i class="bi bi-house-check me-1"></i> Delivered
+        </span>
+    {% elif status == 'completed' %}
+        <span class="badge bg-success">
+            <i class="bi bi-check-circle-fill me-1"></i> Completed
+        </span>
+    {% elif status == 'cancelled' %}
+        <span class="badge bg-danger">
+            <i class="bi bi-x-circle me-1"></i> Cancelled
+        </span>
+    {% else %}
+        <span class="badge bg-secondary">
+            <i class="bi bi-question-circle me-1"></i> {{ status }}
+        </span>
+    {% endif %}
+{% endmacro %}
